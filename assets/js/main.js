@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from '../vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from '../vendor/three/addons/environments/RoomEnvironment.js';
-import { buildCamera } from './camera.js?v=53';
-import { initProof } from './proof.js?v=53';
-import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=53';
+import { buildCamera } from './camera.js?v=54';
+import { initProof } from './proof.js?v=54';
+import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=54';
 
 /* ------------------------------------------------------------------ */
 const HIDE_PARTS = ['body69062', 'body935', 'body27961'];   // pièces du CAD masquées (splitter PoE hors position, optique, plaque)
@@ -45,6 +45,7 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
 
 /* ============================ SCÈNE 3D ============================ */
 const canvas = $('#gl');
+const NOFOV = /[?&]nofov/.test(location.search);   // captures de documentation : sans viseur
 let renderer, scene, camera, rig, model, fov, camGroup, ledLight, softLight;
 // Le modèle est normalisé au chargement (centré en 0,0,0 ; plus grande dimension = NORM mètres).
 const NORM = .225;
@@ -454,7 +455,7 @@ function renderGL(dt, y){
   const hs = parts.body55189;   // Raspberry Pi 5 (+ radiateur)
   if (hs && st.fh > .001){ _v.copy(hs.userData.c); hs.localToWorld(_v); focus(_v, st.fh); }
   // champ de vision de la caméra (étape « caméra ») : lignes fines, aucune lueur
-  const fovA = st.bm * clamp((st.lz - .7) / .3, 0, 1);
+  const fovA = NOFOV ? 0 : st.bm * clamp((st.lz - .7) / .3, 0, 1);
   fov.visible = fovA > .01; fov.material.opacity = fovA;
   // reflet orange de la LED, court : il éclaire seulement la coque devant l'objectif
   {
@@ -597,6 +598,24 @@ form.addEventListener('submit', e => {
 }
 
 /* ============================ tableau de bord du chef de prévention ============================ */
+// panneaux « points forts » : points de navigation synchronisés avec le défilement horizontal
+(function initHighlights(){
+  const tr = $('#hlTrack'), dots = [...document.querySelectorAll('#hlDots .hl-d')], ps = [...tr.children];
+  if (!tr) return;
+  const go = i => tr.scrollTo({ left: ps[i].offsetLeft - parseFloat(getComputedStyle(tr).paddingLeft), behavior: reduced ? 'auto' : 'smooth' });
+  dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+  tr.addEventListener('scroll', () => {
+    const x = tr.scrollLeft + tr.clientWidth / 3;
+    let a = 0; ps.forEach((p, i) => { if (p.offsetLeft <= x) a = i; });
+    dots.forEach((d, i) => d.classList.toggle('on', i === a));
+  }, { passive: true });
+  tr.addEventListener('keydown', e => {
+    const cur = dots.findIndex(d => d.classList.contains('on'));
+    if (e.key === 'ArrowRight' && cur < ps.length - 1){ e.preventDefault(); go(cur + 1); }
+    if (e.key === 'ArrowLeft' && cur > 0){ e.preventDefault(); go(cur - 1); }
+  });
+})();
+
 proof = initProof({ root: $('#station'), getLang });
 onLang(() => proof.refresh());
 

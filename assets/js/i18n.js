@@ -61,6 +61,12 @@ const EN = {
   'f.fine':'When you send this form, your email client opens with the details pre-filled.',
   'foot':'© 2026 AEGIS Pro Tech. Faculty of Engineering of Mons (UMONS). All rights reserved.',
   'ar.skip':'Skip to content','ar.lang':'Change language','ar.menu':'Menu','ar.sec':'Sections','ar.model':'Interactive 3D model of the AEGIS box: left and right arrow keys rotate it',
+  'hl.h':'The highlights.','hl.cta':'Request a demo',
+  'hl.1b':"An infrared camera inside the box.",'hl.1s':"Set behind the visor, it watches the area to protect. The box can also analyse the feed of the cameras already installed on your site.",
+  'hl.2b':"Intelligence that stays in the box.",'hl.2s':"The YOLO model runs on a Raspberry Pi 5 cooled by an aluminium heatsink. It spots a missing helmet or vest, one item of equipment at a time.",
+  'hl.3b':"A signal reaches the office, never an image.",'hl.3s':"The prevention desk only receives an anonymous message: the zone, the time and the missing equipment. No image is stored.",
+  'hl.4b':"A 3D-printed box that opens in three parts.",'hl.4s':"The protective shell, the Raspberry Pi with its heatsink and the chassis that carries the camera. It is the team's SolidWorks model.",
+  'hl.5b':"Installation taken care of.",'hl.5s':"The pack includes ten boxes, the cabling, the calibration and training for your teams.",
   /* tableau de bord */
   'dx.title':'Safety dashboard','dx.online':'4 / 4 cameras online · Local network','dx.demo':'Demo data',
   'dx.t1':'Overview','dx.t2':'Prevention report','dx.t3':'Alerts','dx.t4':'Action plan',
