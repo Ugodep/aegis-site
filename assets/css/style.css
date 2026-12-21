@@ -333,3 +333,93 @@ body.menu .burger i:nth-child(1){top:17px;transform:rotate(45deg)}body.menu .bur
   .st-tag{font-size:11px;margin-top:10px}
 }
 @media (prefers-reduced-motion:reduce){.station,#loader{transition:none}.dx-pane.on{animation:none}}
+
+/* ======================================================================
+   Thème clair : tout le site est blanc, sauf la fiche technique en gris très clair.
+   Le boîtier 3D se détache directement sur le fond de la page.
+   ====================================================================== */
+:root{--bg:#fff;--tx:#1d1d1f;--mut:#515154;--dim:#6e6e73;--line:rgba(0,0,0,.14);--bad:#d70015}
+body{background:#fff;color:var(--ink)}
+::selection{background:#1d1d1f;color:#fff}
+:focus-visible{outline-color:#0071e3}
+#loader{background:#fff}
+.skip{background:var(--ink);color:#fff}
+/* navigation : claire dès le début */
+.nav.sc,.nav.light{background:rgba(255,255,255,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom-color:rgba(0,0,0,.08);color:var(--ink)}
+.links a{color:rgba(29,29,31,.66)}.links a:hover,.links a.on{color:#000}
+.cine{color:rgba(29,29,31,.72)}.cine:hover,.cine.on{color:#000}
+.lang{color:rgba(29,29,31,.45)}.lang .on{color:#000}
+.nav .btn{background:#1d1d1f;color:#fff}.nav .btn:hover{background:#000}
+/* boutons et titres */
+.btn{background:#1d1d1f;color:#fff}.btn:hover{background:#000}
+.btn-ghost{background:transparent;color:#1d1d1f;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.btn-ghost:hover{background:rgba(0,0,0,.05)}
+.lnk{color:#0066cc}.lnk:hover{border-bottom-color:#0066cc}
+.act-h{color:var(--ink)}
+.act-p{color:var(--ink2)}
+.drag-badge{color:var(--dim)}
+.specs{border-top-color:var(--rule)}
+.specs dd{color:var(--ink);border-top-color:var(--rule)}
+.specs dt{color:var(--ink2)}
+/* légendes de la vue éclatée */
+.pin .pt,.pin.hl .pt{color:var(--ink)}
+#pinSvg polyline{stroke:rgba(0,0,0,.45)}
+#pinSvg .pd{fill:var(--ink)}
+#pinSvg .ph{stroke:rgba(0,0,0,.35)}
+/* signal anonyme */
+.packet{color:var(--ink);background:rgba(255,255,255,.92);border:1px solid var(--rule);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.packet svg{stroke:var(--ink2)}
+.packet small{color:var(--ink2)}
+.packet.amber{border-color:var(--rule)}
+.packet.amber svg{stroke:var(--ink)}
+/* le poste : une fenêtre d'application posée à plat dans la page, sans moniteur ni perspective */
+.station{transform:none;transform-origin:100% 50%}
+.glass-win{padding:0;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--rule),0 24px 60px -24px rgba(0,0,0,.18)}
+.glass-win::before{display:none}
+.screen{margin:0;border-radius:14px;background:#fff}
+.sd-stand{display:none}
+.st-tag{color:var(--dim)}
+/* application AEGIS Prévention en clair */
+.dx{background:#fff;color:var(--ink)}
+.dx-rail{border-right-color:rgba(0,0,0,.08)}
+.dx-rail button{color:#86868b}
+.dx-rail button:hover{background:rgba(0,0,0,.05);color:var(--ink)}
+.dx-rail button.on{background:rgba(0,0,0,.07);color:var(--ink)}
+.dx-brand span,.dx small,.dx-demo,.dx-hint,.dx-kpis dt,.dx-state dt,.dx-rows span,.dx-tbl thead th{color:#6e6e73}
+.dx-stat{color:#515154}
+.dx-tabs{background:rgba(0,0,0,.05)}
+.dx-tabs button{color:rgba(0,0,0,.55)}
+.dx-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.dx-h5{color:#515154}
+.dx-mapw{background:#f5f5f7}
+.dx-map .shell{fill:#fff;stroke:rgba(0,0,0,.18)}
+.dx-map .wall{stroke:#f5f5f7}
+.dx-map .mach rect{fill:rgba(0,0,0,.04);stroke:rgba(0,0,0,.1)}
+.dx-z rect{fill:#fff;stroke:rgba(0,0,0,.14)}
+.dx-z text{fill:#6e6e73}
+.dx-z:hover rect,.dx-z:focus-visible rect{fill:#fafafa}
+.dx-z.sel rect{fill:#fff;stroke:#1d1d1f}
+.dx-cam .dot{fill:#86868b;stroke:#fff}
+.dx-cam .cone{fill:rgba(0,0,0,.08)}
+.dx-cam.warn .dot{fill:#d70015}.dx-cam.warn .cone{fill:rgba(215,0,21,.16)}
+.dx-cam.sel .dot,.dx-cam:focus-visible .dot{stroke:#1d1d1f}
+.dx-cam.sel .cone{fill:rgba(0,0,0,.16)}
+.dx-cam .hit-r{stroke:#d70015}
+.dx-side .iss{color:#515154}
+.dx-side[data-alert="1"] .iss{color:#d70015}
+.dx-state>div,.dx-kpis,.dx-rows li,.dx-tbl th,.dx-tbl td{border-color:rgba(0,0,0,.08)}
+.dx-kpis>div+div{border-left-color:rgba(0,0,0,.08)}
+.dx-state dd[data-s="bad"]{color:#d70015}
+.dx-state dd[data-s="warn"]{color:#b25e00}
+.dx-bars i{background:linear-gradient(90deg,#1d1d1f 0 var(--v),rgba(0,0,0,.08) var(--v) 100%)}
+.dx-bars em{color:#515154}
+.dx-chip.run{color:#b25e00}.dx-chip.done{color:#6e6e73}
+.dx .dx-btn,.dx .dx-test,.dx .dx-tog{background:rgba(0,0,0,.06);color:var(--ink)}
+.dx .dx-btn:hover,.dx .dx-test:hover,.dx .dx-tog:hover{background:rgba(0,0,0,.11)}
+.dx select{color-scheme:light;color:var(--ink);background-color:rgba(0,0,0,.06)}
+@keyframes dxping{0%{background:rgba(0,0,0,.08)}100%{background:transparent}}
+.dx-toast{background:rgba(255,255,255,.97);border-color:var(--rule);box-shadow:0 12px 30px rgba(0,0,0,.12);color:var(--ink)}
+.dx-toast b{color:#515154}
+.dx-toast[data-kind="alert"]{border-color:#d70015}
+/* le dossier devient blanc ; les sections alternent avec le gris des actes */
+.dos{background:var(--paper)}

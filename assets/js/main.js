@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from '../vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from '../vendor/three/addons/environments/RoomEnvironment.js';
-import { buildCamera } from './camera.js?v=51';
-import { initProof } from './proof.js?v=51';
-import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=51';
+import { buildCamera } from './camera.js?v=52';
+import { initProof } from './proof.js?v=52';
+import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=52';
 
 /* ------------------------------------------------------------------ */
 const HIDE_PARTS = ['body69062', 'body935', 'body27961'];   // pièces du CAD masquées (splitter PoE hors position, optique, plaque)
@@ -84,7 +84,7 @@ function buildFov(){
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+  const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1d1d1f, transparent: true, opacity: 0, depthWrite: false, fog: false }));
   m.frustumCulled = false; m.visible = false;
   return m;
 }
@@ -126,12 +126,12 @@ function initGL(){
   } catch (e) { return false; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.04;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
 
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x000000, .042);
+  scene.fog = null;
   camera = new THREE.PerspectiveCamera(32, 1, .1, 60);
   camera.position.set(0, 0, 6.5);
 
@@ -141,7 +141,7 @@ function initGL(){
   const rim = new THREE.DirectionalLight(0xdfe7f6, 2.2); rim.position.set(4.5, 1.6, -4); scene.add(rim);
   const rim2 = new THREE.DirectionalLight(0xdfe7f6, 1.4); rim2.position.set(-4.5, 1.2, -4); scene.add(rim2);
   const fill = new THREE.DirectionalLight(0xffffff, .3); fill.position.set(3, -1.5, 3); scene.add(fill);
-  scene.add(new THREE.AmbientLight(0x2a2e36, .45));
+  scene.add(new THREE.AmbientLight(0xffffff, .5));
   // reflet orange de la LED sur la coque, très court
   ledLight = new THREE.PointLight(0xff5a00, 0, 5, 2); scene.add(ledLight);
   softLight = new THREE.PointLight(0xdfe8ff, 0, 7, 2); scene.add(softLight);
@@ -339,7 +339,7 @@ function clearLink(){
 // (lx, ly) : point en coordonnées de mise en page du poste ; renvoie sa position réelle à l'écran, sans lecture de layout par frame.
 function windowPoint(lx, ly){
   const g = M.st, sc = 1.15 - .15 * pullQ, rad = Math.PI / 180;
-  const a = reduced ? 0 : (-8 + 4 * pullQ) * rad, b = reduced ? 0 : 1.5 * pullQ * rad, k = reduced ? 1 : sc;
+  const a = 0, b = 0, k = reduced ? 1 : sc;
   const x = lx - g.w, y = ly - g.h / 2;
   const y1 = y * Math.cos(b), z1 = y * Math.sin(b);                          // rotateX
   const x2 = x * Math.cos(a) + z1 * Math.sin(a), z2 = -x * Math.sin(a) + z1 * Math.cos(a);   // rotateY
@@ -463,7 +463,7 @@ function renderGL(dt, y){
     ledLight.position.copy(_lw).addScaledVector(_ld, .3 * ls);
     ledLight.distance = .95 * ls;
   }
-  ledLight.intensity = ledK * alarm * 1.8 * (isMobile() ? .5 : 1);
+  ledLight.intensity = 0;
   softLight.intensity = 7 * st.gd;
   if (st.gd > .02){ lensWorld(_lw); const k = clamp(s / .7, .45, 1.2); softLight.position.set(_lw.x - 1.1 * k, _lw.y + 1.2 * k, _lw.z + 1.6); }
   camera.lookAt(0, 0, 0);
@@ -524,7 +524,7 @@ function updateUI(y){
   if (Math.abs(q - pullPrev) > .001){
     pullPrev = q;
     const mob = isMobile(), sc = mob ? 1.06 - .06 * q : 1.15 - .15 * q;
-    station.style.transform = reduced ? 'none' : `perspective(1700px) scale(${sc.toFixed(4)}) rotateY(${mob ? 0 : (-8 + 4 * q).toFixed(2)}deg) rotateX(${mob ? 0 : (1.5 * q).toFixed(2)}deg)`;
+    station.style.transform = reduced ? 'none' : `scale(${sc.toFixed(4)})`;
   }
   // le titre et l'écran s'effacent dès que la section quitte l'écran : le boîtier ne traverse jamais le texte
   const fade = 1 - clamp((y - top3 - M.a3Len) / (vh * .26), 0, 1);
