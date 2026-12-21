@@ -4,124 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AEGIS Pro Tech — L'IA qui protège sans surveiller</title>
-<meta name="description" content="Un boîtier qui se branche sur les caméras déjà installées et détecte localement les casques et gilets manquants, sans stocker aucune image. Projet d'étudiants de la Faculté Polytechnique de Mons (UMONS).">
+<meta name="description" content="Un boîtier avec sa caméra infrarouge qui détecte localement les casques et gilets manquants, sans stocker aucune image. Projet de neuf étudiants ingénieurs de la Faculté Polytechnique de Mons (UMONS).">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="AEGIS Pro Tech — L'IA qui protège sans surveiller">
-<meta property="og:description" content="Détection d'EPI par IA, en local, sans image stockée. Projet de 9 étudiants ingénieurs — UMONS.">
+<meta property="og:description" content="Détection d'EPI par IA, en local, sans image stockée. Projet de neuf étudiants ingénieurs, UMONS.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://ugodep.github.io/aegis-site/">
+<meta property="og:image" content="https://ugodep.github.io/aegis-site/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/aegis-icon-32.png?v=2" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/img/aegis-icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/aegis-touch-180.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js"}}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=37">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AEGIS Pro Tech","description":"Détection d'EPI par IA embarquée sur les caméras existantes. Privacy by Design.","parentOrganization":{"@type":"CollegeOrUniversity","name":"Faculté Polytechnique de Mons (UMONS)"}}</script>
+<link rel="stylesheet" href="assets/css/style.css?v=51">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AEGIS Pro Tech","description":"Détection d'EPI par IA embarquée, sans image stockée.","parentOrganization":{"@type":"CollegeOrUniversity","name":"Faculté Polytechnique de Mons (UMONS)"}}</script>
 </head>
 <body>
-<a href="#vision" class="skip">Aller au contenu</a>
+<a href="#vision" class="skip" data-i18n-aria="ar.skip" aria-label="Aller au contenu">Aller au contenu</a>
 
-<div id="loader" aria-hidden="true">
-  <div class="ld-word">AEGIS</div>
-  <div class="ld-bar"><i id="ldBar"></i></div>
-  <div class="ld-txt mono"><span id="ldPct">0</span>%</div>
-</div>
+<div id="loader" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44"><rect width="48" height="48" rx="12" fill="#111318"/><rect x=".5" y=".5" width="47" height="47" rx="11.5" fill="none" stroke="#fff" stroke-opacity=".14"/><path d="M13 34 22.1 11.5h3.8L35 34h-4.6L24 17.6 17.6 34Z" fill="#fff"/><rect x="17" y="26" width="14" height="3.6" rx="1.8" fill="#FF5A00"/></svg></div>
 
-<div id="depth" aria-hidden="true"><span data-a="1">EDGE AI</span><span data-a="2">100 % LOCAL</span><span data-a="4">UMONS</span></div>
 <canvas id="gl" aria-hidden="true"></canvas>
-<nav class="rail" id="rail" aria-label="Actes">
-  <a href="#hero" title="Accueil" aria-label="Acte 0"><i></i></a>
-  <a href="#vision" title="Vision" aria-label="Acte 1"><i></i></a>
-  <a href="#architecture" title="Architecture" aria-label="Acte 2"><i></i></a>
-  <a href="#preuve" title="Preuve" aria-label="Acte 3"><i></i></a>
-  <a href="#boitier" title="Boîtier" aria-label="Acte 4"><i></i></a>
-</nav>
-<div class="progress" aria-hidden="true"><i id="progress"></i></div>
-<div class="cur" id="cur" aria-hidden="true"><span id="curT"></span></div>
 
-<!-- NAV -->
 <header class="nav" id="nav">
-  <div class="wrap nav-in">
-    <a href="#hero" class="logo" aria-label="AEGIS Pro Tech" data-cursor="Haut">
-      <svg class="emblem" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#111318"/><rect x=".5" y=".5" width="47" height="47" rx="11.5" fill="none" stroke="#ffffff" stroke-opacity=".12"/><path d="M13 34 22.1 11.5h3.8L35 34h-4.6L24 17.6 17.6 34Z" fill="#fff"/><rect x="17" y="26" width="14" height="3.6" rx="1.8" fill="#FF5A00"/></svg>
-      <span><b>AEGIS</b><em>PRO TECH</em></span>
+  <div class="nav-in">
+    <a href="#hero" class="logo" aria-label="AEGIS Pro Tech">
+      <svg class="emblem" viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#111318"/><rect x=".5" y=".5" width="47" height="47" rx="11.5" fill="none" stroke="#ffffff" stroke-opacity=".14"/><path d="M13 34 22.1 11.5h3.8L35 34h-4.6L24 17.6 17.6 34Z" fill="#fff"/><rect x="17" y="26" width="14" height="3.6" rx="1.8" fill="#FF5A00"/></svg>
+      <span>AEGIS</span>
     </a>
-    <nav class="links" id="links">
-      <a href="#vision" data-i18n="nav.vision">Vision</a>
+    <nav class="links" id="links" aria-label="Sections" data-i18n-aria="ar.sec">
+      <a href="#vision" data-i18n="nav.vision">Caméra</a>
       <a href="#architecture" data-i18n="nav.archi">Architecture</a>
-      <a href="#preuve" data-i18n="nav.preuve">Preuve</a>
-      <a href="#boitier" data-i18n="nav.boitier">Le boîtier</a>
-      <a href="#dossier" data-i18n="nav.dossier">Dossier</a>
+      <a href="#preuve" data-i18n="nav.preuve">Tableau de bord</a>
+      <a href="#boitier" data-i18n="nav.boitier">Boîtier 3D</a>
+      <a href="#dossier" data-i18n="nav.dossier">Offre</a>
     </nav>
     <div class="nav-r">
-      <button class="cine" id="cine" type="button" data-i18n="cine">▶ Cinéma</button>
-      <button class="lang mono" id="lang" aria-label="Changer de langue"><span class="on">FR</span><span>EN</span></button>
-      <a href="#contact" class="btn btn-sm" data-i18n="cta.demo">Demander une démo</a>
-      <button class="burger" id="burger" aria-label="Menu"><i></i><i></i></button>
+      <button class="cine" id="cine" type="button"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.500 1.200v9.600L10.600 6z" fill="currentColor"/></svg><span data-i18n="cine">Visite guidée</span></button>
+      <button class="lang" id="lang" type="button" aria-label="Changer de langue" data-i18n-aria="ar.lang"><span class="on">FR</span><span>EN</span></button>
+      <a href="#contact" class="btn btn-sm" data-i18n="cta.demo.s">Démonstration</a>
+      <button class="burger" id="burger" type="button" aria-label="Menu" data-i18n-aria="ar.menu"><i></i><i></i></button>
     </div>
   </div>
 </header>
 
 <main>
 
-<!-- ACTE 0 · HERO -->
+<!-- HERO -->
 <section id="hero" class="act a0">
   <div class="hero-c">
-    <p class="eyebrow" data-i18n="a0.k">AEGIS PRO TECH · EDGE AI</p>
-    <h1 class="act-h" id="h1" data-i18n="a0.h">Protéger chaque geste. Sans jamais surveiller.</h1>
-    <p class="act-p" data-i18n="a0.p">L'intelligence artificielle embarquée qui sécurise vos sites industriels en temps réel, 100&nbsp;% en local.</p>
+    <h1 class="act-h" id="h1" data-i18n="a0.h">Protéger chaque geste sans jamais surveiller.</h1>
+    <p class="act-p" data-i18n="a0.p">AEGIS est un boîtier d'intelligence artificielle qui repère un casque ou un gilet manquant sur vos sites industriels, en temps réel, sans qu'aucune image ne quitte l'appareil.</p>
     <div class="cta">
-      <a href="#contact" class="pill pill-w" data-i18n="cta.demo">Demander une démo</a>
-      <a href="#boitier" class="pill" data-i18n="a0.b">Découvrir le boîtier ↓</a>
+      <a href="#contact" class="btn btn-lg" data-i18n="cta.demo">Demander une démonstration</a>
+      <a href="#boitier" class="lnk" data-i18n="a0.b">Voir le boîtier</a>
     </div>
   </div>
 </section>
 
-<!-- ACTE 1 · DIVE-IN OPTIQUE -->
+<!-- CAMÉRA -->
 <section id="vision" class="act a1">
   <div class="act-t">
-    <p class="act-k">01</p>
-    <h2 class="act-h" data-i18n="a1.h">Vision Edge AI</h2>
-    <p class="act-p" data-i18n="a1.p">Branchez sur vos caméras existantes. Détection casque et gilet 100 % locale.</p>
+    <h2 class="act-h" data-i18n="a1.h">Une caméra infrarouge, derrière la visière.</h2>
+    <p class="act-p" data-i18n="a1.p">Le boîtier embarque sa propre caméra à vision infrarouge. Il sait aussi analyser le flux des caméras déjà installées sur votre site.</p>
   </div>
 </section>
 
-<!-- ACTE 2 · MACRO ÉLECTRONIQUE -->
+<!-- ARCHITECTURE -->
 <section id="architecture" class="act a2">
   <div class="act-t">
-    <p class="act-k">02</p>
-    <h2 class="act-h" data-i18n="a2.h">Architecture locale</h2>
-    <div class="pills"><span class="pill" data-part="body55189" tabindex="0" data-i18n="a2.1">Raspberry Pi 5</span><span class="pill" data-part="body31097" tabindex="0" data-i18n="a2.2">Validation 10 s anti-faux positifs</span><span class="pill" data-part="body12167" tabindex="0" data-i18n="a2.3">0 octet Cloud</span></div>
+    <h2 class="act-h" data-i18n="a2.h">Tout tient dans le boîtier.</h2>
+    <p class="act-p" data-i18n="a2.p">Un Raspberry Pi 5, refroidi par un radiateur en aluminium, exécute le modèle YOLO sur place. Un casque oublié n'est signalé que s'il le reste pendant dix secondes, pour éviter les fausses alertes.</p>
   </div>
 </section>
 
 <div class="pins" id="pins" aria-hidden="true">
   <svg id="pinSvg"></svg>
-  <div class="pin" data-part="body12167" data-edge="left"><span class="pt" data-i18n="pin.shell">Coque de protection atelier</span></div>
-  <div class="pin" data-part="body55189" data-pt="-0.035,-0.012,-0.031"><span class="pt" data-i18n="pin.core">Cœur IA · Raspberry Pi 5</span></div>
-  <div class="pin" data-part="body31097" data-pt="0.080,0.000,-0.039"><span class="pt" data-i18n="pin.opt">Optique &amp; signal local</span></div>
+  <div class="pin" data-part="body12167" data-edge="left"><span class="pt" data-i18n="pin.shell">Coque de protection, imprimée en 3D</span></div>
+  <div class="pin" data-part="body55189" data-pt="-0.035,-0.012,-0.031"><span class="pt" data-i18n="pin.core">Raspberry Pi 5 et radiateur</span></div>
+  <div class="pin" data-part="camera" data-pt="0.095,0.002,-0.040"><span class="pt" data-i18n="pin.cam">Caméra à vision infrarouge</span></div>
+  <div class="pin" data-part="body31097" data-pt="0.055,-0.023,-0.062"><span class="pt" data-i18n="pin.opt">Châssis</span></div>
 </div>
 
-<!-- ACTE 3 · ALERTE & PREUVE -->
+<!-- TABLEAU DE BORD -->
 <section id="preuve" class="act a3">
   <div class="a3-pin">
     <div class="a3-fade" id="a3Fade">
       <canvas id="a3Link" aria-hidden="true"></canvas>
-      <div class="packet" id="packet" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg><span><b data-i18n="pk.a">Signal anonyme</b><small data-i18n="pk.b">Zone B · 0 image</small></span></div>
+      <div class="packet" id="packet" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg><span><b data-i18n="pk.a">Signal anonyme</b><small data-i18n="pk.b">Zone B · aucune image</small></span></div>
       <div class="station" id="station">
-        <div class="st-halo" aria-hidden="true"></div>
         <div class="glass-win"><div class="screen"><div class="dx">
   <nav class="dx-rail" aria-label="Rubriques">
     <button type="button" data-tab="over" class="on" aria-label="Plan du site" title="Plan du site"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/></svg></button>
-    <button type="button" data-tab="report" class="" aria-label="Rapport" title="Rapport"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></button>
-    <button type="button" data-tab="plan" class="" aria-label="Actions" title="Actions"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m4 7 1.600 1.600L8.500 5.700M4 16l1.600 1.600 2.900-2.900M12 7.500h8M12 16.500h8"/></svg></button>
-    <button type="button" data-tab="alerts" class="" aria-label="Alertes" title="Alertes"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500a2.200 2.200 0 0 0 4 0"/></svg></button>
+    <button type="button" data-tab="report" aria-label="Rapport" title="Rapport"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></button>
+    <button type="button" data-tab="plan" aria-label="Actions" title="Actions"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m4 7 1.600 1.600L8.500 5.700M4 16l1.600 1.600 2.900-2.900M12 7.500h8M12 16.500h8"/></svg></button>
+    <button type="button" data-tab="alerts" aria-label="Alertes" title="Alertes"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500a2.200 2.200 0 0 0 4 0"/></svg></button>
   </nav>
   <div class="dx-main">
     <header class="dx-top">
-      <p class="dx-brand"><svg class="dx-emblem" viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#111318"/><rect x=".5" y=".5" width="47" height="47" rx="11.5" fill="none" stroke="#ffffff" stroke-opacity=".12"/><path d="M13 34 22.1 11.5h3.8L35 34h-4.6L24 17.6 17.6 34Z" fill="#fff"/><rect x="17" y="26" width="14" height="3.6" rx="1.8" fill="#FF5A00"/></svg><b>AEGIS PRO TECH</b> · <span data-i18n="dx.title">Tableau de bord de sécurité</span></p>
-      <div class="dx-headr"><p class="dx-stat"><i></i><span data-i18n="dx.online">4 / 4 caméras en ligne · Réseau local</span></p><span class="dx-demo" data-i18n="dx.demo">Données de démonstration</span></div>
+      <p class="dx-brand"><b>AEGIS Prévention</b><span data-i18n="dx.title">Tableau de bord de sécurité</span></p>
+      <div class="dx-headr"><span class="dx-stat" data-i18n="dx.online">4 / 4 caméras en ligne · Réseau local</span><span class="dx-demo" data-i18n="dx.demo">Données de démonstration</span></div>
     </header>
     <div class="dx-tabs" role="tablist">
       <button type="button" role="tab" class="on" aria-selected="true" data-tab="over" data-i18n="dx.t1">Vue d'ensemble</button>
@@ -134,10 +116,10 @@
     <div class="dx-toast" role="status" aria-live="polite" data-kind="ok"><b>AEGIS</b><span id="dxToastTxt"></span></div>
     <div class="dx-pane on" data-pane="over">
       <div class="dx-grid">
-        <div class="dx-card dx-mapw"><svg class="dx-map" viewBox="0 0 400 220" role="group" aria-label="Plan du site"><rect class="shell" x="6" y="6" width="388" height="208" rx="10"/><g class="dx-z" data-zone="A" data-first="c1" tabindex="0" role="button" aria-label="Zone A · Entrée"><rect x="18" y="18" width="106" height="112" rx="6"/><text x="28" y="120" data-i18n="dx.za">Zone A · Entrée</text></g><g class="dx-z" data-zone="B" data-first="c2" tabindex="0" role="button" aria-label="Zone B · Atelier"><rect x="134" y="18" width="248" height="112" rx="6"/><text x="144" y="120" data-i18n="dx.zb">Zone B · Atelier</text></g><g class="dx-z" data-zone="C" data-first="c4" tabindex="0" role="button" aria-label="Zone C · Quai"><rect x="18" y="142" width="364" height="60" rx="6"/><text x="28" y="192" data-i18n="dx.zc">Zone C · Quai</text></g><path class="wall" d="M71 130v12M258 130v12M124 74h10"/><g class="mach"><rect x="196" y="56" width="44" height="22" rx="3"/><rect x="258" y="56" width="44" height="22" rx="3"/><rect x="226" y="90" width="76" height="14" rx="3"/></g><g class="dx-cam" data-cam="c1" transform="translate(30 30)" tabindex="0" role="button" aria-label="Caméra 1"><path class="cone" d="M0 0 L52 -20 A56 56 0 0 1 52 20 Z" transform="rotate(38)"/><circle class="hit-r" r="6"/><circle class="dot" r="5.500"/><circle r="12" fill="transparent"/></g><g class="dx-cam warn" data-cam="c2" transform="translate(146 30)" tabindex="0" role="button" aria-label="Caméra 2"><path class="cone" d="M0 0 L52 -20 A56 56 0 0 1 52 20 Z" transform="rotate(36)"/><circle class="hit-r" r="6"/><circle class="dot" r="5.500"/><circle r="12" fill="transparent"/></g><g class="dx-cam" data-cam="c3" transform="translate(370 30)" tabindex="0" role="button" aria-label="Caméra 3"><path class="cone" d="M0 0 L52 -20 A56 56 0 0 1 52 20 Z" transform="rotate(142)"/><circle class="hit-r" r="6"/><circle class="dot" r="5.500"/><circle r="12" fill="transparent"/></g><g class="dx-cam" data-cam="c4" transform="translate(370 154)" tabindex="0" role="button" aria-label="Caméra 4"><path class="cone" d="M0 0 L52 -20 A56 56 0 0 1 52 20 Z" transform="rotate(163)"/><circle class="hit-r" r="6"/><circle class="dot" r="5.500"/><circle r="12" fill="transparent"/></g></svg></div>
-        <div class="dx-card dx-side" data-alert="1">
+        <div class="dx-mapw"><svg class="dx-map" viewBox="0 0 400 220" role="group" aria-label="Plan du site"><rect class="shell" x="6" y="6" width="388" height="208" rx="10"/><g class="dx-z" data-zone="A" data-first="c1" tabindex="0" role="button" aria-label="Zone A · Entrée"><rect x="18" y="18" width="106" height="112" rx="6"/><text x="28" y="120" data-i18n="dx.za">Zone A · Entrée</text></g><g class="dx-z" data-zone="B" data-first="c2" tabindex="0" role="button" aria-label="Zone B · Atelier"><rect x="134" y="18" width="248" height="112" rx="6"/><text x="144" y="120" data-i18n="dx.zb">Zone B · Atelier</text></g><g class="dx-z" data-zone="C" data-first="c4" tabindex="0" role="button" aria-label="Zone C · Quai"><rect x="18" y="142" width="364" height="60" rx="6"/><text x="28" y="192" data-i18n="dx.zc">Zone C · Quai</text></g><path class="wall" d="M71 130v12M258 130v12M124 74h10"/><g class="mach"><rect x="196" y="56" width="44" height="22" rx="3"/><rect x="258" y="56" width="44" height="22" rx="3"/><rect x="226" y="90" width="76" height="14" rx="3"/></g><g class="dx-cam" data-cam="c1" transform="translate(30 30)" tabindex="0" role="button" aria-label="Caméra 1"><path class="cone" d="M0 0 L52 -20 A56 56 0 0 1 52 20 Z" transform="rotate(38)"/><circle class="hit-r" r="6"/><circle class="dot" r="5.500"/><circle r="12" fill="transparent"/></g><g class="dx-cam warn" data-cam="c2" transform="translate(146 30)" tabindex="0" role="button" aria-label="Caméra 2"><path class="cone" d="M0 0 L52 -20 A56 56 0 0 1 52 20 Z" transform="rotate(36)"/><circle class="hit-r" r="6"/><circle class="dot" r="5.500"/><circle r="12" fill="transparent"/></g><g class="dx-cam" data-cam="c3" transform="translate(370 30)" tabindex="0" role="button" aria-label="Caméra 3"><path class="cone" d="M0 0 L52 -20 A56 56 0 0 1 52 20 Z" transform="rotate(142)"/><circle class="hit-r" r="6"/><circle class="dot" r="5.500"/><circle r="12" fill="transparent"/></g><g class="dx-cam" data-cam="c4" transform="translate(370 154)" tabindex="0" role="button" aria-label="Caméra 4"><path class="cone" d="M0 0 L52 -20 A56 56 0 0 1 52 20 Z" transform="rotate(163)"/><circle class="hit-r" r="6"/><circle class="dot" r="5.500"/><circle r="12" fill="transparent"/></g></svg></div>
+        <div class="dx-side" data-alert="1">
           <small id="dxCam">Caméra 02 · En ligne</small>
-          <h4 id="dxZone">Zone B · Atelier</h4>
+          <p class="dx-h4" id="dxZone">Zone B · Atelier</p>
           <p class="iss" id="dxIssue">Rappel actif · Casque manquant</p>
           <dl class="dx-state">
             <div><dt data-i18n="dx.helm">Casque</dt><dd id="dxHelm" data-s="bad">Manquant</dd></div>
@@ -147,52 +129,50 @@
           </dl>
         </div>
       </div>
-      <div class="dx-kpis">
-        <div class="dx-card k1"><small data-i18n="dx.k1">Rappels émis</small><b>2</b></div>
-        <div class="dx-card k2"><small data-i18n="dx.k2">Correction moyenne</small><b>8 s</b></div>
-        <div class="dx-card k3"><small data-i18n="dx.k3">Image stockée</small><b>0</b></div>
-      </div>
+      <dl class="dx-kpis">
+        <div><dt data-i18n="dx.k1">Rappels émis</dt><dd>2</dd></div>
+        <div><dt data-i18n="dx.k2">Correction moyenne</dt><dd>8 s</dd></div>
+        <div><dt data-i18n="dx.k3">Image stockée</dt><dd>0</dd></div>
+      </dl>
     </div>
 
     <div class="dx-pane" data-pane="report">
-      <div class="dx-rhead"><div><h4 data-i18n="dx.r1">Rapport hebdomadaire</h4><small>Réf. AEGIS-HEBDO</small></div><button type="button" id="dxExport" class="dx-btn" data-i18n="dx.exp">Exporter PDF / CSV</button></div>
+      <div class="dx-rhead"><div><p class="dx-h4" data-i18n="dx.r1">Rapport hebdomadaire</p><small>Réf. AEGIS-HEBDO</small></div><button type="button" id="dxExport" class="dx-btn" data-i18n="dx.exp">Exporter PDF / CSV</button></div>
       <div class="dx-two">
-        <div class="dx-card"><h5 data-i18n="dx.zones">Rappels par zone</h5>
+        <div class="dx-sec"><p class="dx-h5" data-i18n="dx.zones">Rappels par zone</p>
           <ul class="dx-bars"><li><span data-i18n="dx.za">Zone A · Entrée</span><i style="--v:3%"></i><em>0</em></li><li><span data-i18n="dx.zb">Zone B · Atelier</span><i style="--v:100%"></i><em>2</em></li><li><span data-i18n="dx.zc">Zone C · Quai</span><i style="--v:3%"></i><em>0</em></li></ul>
         </div>
-        <div class="dx-card dx-rate"><h5 data-i18n="dx.norm2">Pour 100 h surveillées</h5><b>—</b><small data-i18n="dx.norm3">Calculé à partir des heures de surveillance enregistrées.</small></div>
+        <div class="dx-sec dx-rate"><p class="dx-h5" data-i18n="dx.norm2">Pour 100 h surveillées</p><b>—</b><small data-i18n="dx.norm3">Calculé à partir des heures de surveillance enregistrées.</small></div>
       </div>
-      <div class="dx-card">
-        <ul class="dx-rows">
-          <li><span data-i18n="dx.k1">Rappels émis</span><b>2</b></li>
-          <li><span data-i18n="dx.k2">Correction moyenne</span><b>8 s</b></li>
-          <li><span data-i18n="dx.frame">Cadre</span><b data-i18n="dx.frame2">Conçu pour la conformité RGPD &amp; CCT n° 68</b></li>
-        </ul>
-      </div>
+      <ul class="dx-rows">
+        <li><span data-i18n="dx.k1">Rappels émis</span><b>2</b></li>
+        <li><span data-i18n="dx.k2">Correction moyenne</span><b>8 s</b></li>
+        <li><span data-i18n="dx.frame">Cadre</span><b data-i18n="dx.frame2">Conçu pour la conformité RGPD &amp; CCT n° 68</b></li>
+      </ul>
     </div>
 
     <div class="dx-pane" data-pane="plan">
-      <div class="dx-card dx-tblw dx-fill">
+      <div class="dx-tblw dx-fill">
         <table class="dx-tbl dx-plan">
           <thead><tr><th data-i18n="dx.c1">Action</th><th data-i18n="dx.c2">Responsable</th><th data-i18n="dx.c3">Échéance</th><th data-i18n="dx.c4">État</th><th></th></tr></thead>
           <tbody><tr data-done="0"><th scope="row" data-i18n="dx.ac1">Rappel des règles casque au briefing</th><td data-i18n="dx.who1">Chef d'équipe</td><td data-i18n="dx.due1">Cette semaine</td><td><span class="dx-chip run">En cours</span></td><td><button type="button" class="dx-tog">Clôturer</button></td></tr><tr data-done="1"><th scope="row" data-i18n="dx.ac2">Installation rack casques entrée Zone B</th><td data-i18n="dx.who2">Responsable atelier</td><td data-i18n="dx.due2">Terminée</td><td><span class="dx-chip done">Clôturée</span></td><td><button type="button" class="dx-tog">Rouvrir</button></td></tr><tr data-done="0"><th scope="row" data-i18n="dx.ac3">Vérification du signal local Zone C</th><td data-i18n="dx.who3">Conseiller prévention</td><td data-i18n="dx.due3">Semaine prochaine</td><td><span class="dx-chip run">En cours</span></td><td><button type="button" class="dx-tog">Clôturer</button></td></tr></tbody>
         </table>
       </div>
-      <div class="dx-sum"><div class="dx-card"><small data-i18n="dx.open">Actions en cours</small><b id="dxOpen">2</b></div><div class="dx-card"><small data-i18n="dx.closed">Actions clôturées</small><b id="dxClosed">1</b></div></div>
+      <dl class="dx-kpis two"><div><dt data-i18n="dx.open">Actions en cours</dt><dd id="dxOpen">2</dd></div><div><dt data-i18n="dx.closed">Actions clôturées</dt><dd id="dxClosed">1</dd></div></dl>
     </div>
 
     <div class="dx-pane" data-pane="alerts">
-      <div class="dx-card dx-tblw">
+      <div class="dx-tblw">
         <table class="dx-tbl">
           <thead><tr><th data-i18n="dx.zcol">Zone</th><th data-i18n="dx.sig">Signal sur site</th><th></th></tr></thead>
           <tbody><tr data-zone="A"><th scope="row" data-i18n="dx.za">Zone A · Entrée</th><td><select aria-label="Zone A · Entrée"><option value="sound" data-i18n="dx.m.sound">Sonore</option><option value="light" selected data-i18n="dx.m.light">Visuel</option><option value="both" data-i18n="dx.m.both">Sonore et visuel</option><option value="none" data-i18n="dx.m.none">Aucun</option></select></td><td><button type="button" class="dx-test" data-i18n="dx.test">Tester le signal</button></td></tr><tr data-zone="B"><th scope="row" data-i18n="dx.zb">Zone B · Atelier</th><td><select aria-label="Zone B · Atelier"><option value="sound" data-i18n="dx.m.sound">Sonore</option><option value="light" data-i18n="dx.m.light">Visuel</option><option value="both" selected data-i18n="dx.m.both">Sonore et visuel</option><option value="none" data-i18n="dx.m.none">Aucun</option></select></td><td><button type="button" class="dx-test" data-i18n="dx.test">Tester le signal</button></td></tr><tr data-zone="C"><th scope="row" data-i18n="dx.zc">Zone C · Quai</th><td><select aria-label="Zone C · Quai"><option value="sound" selected data-i18n="dx.m.sound">Sonore</option><option value="light" data-i18n="dx.m.light">Visuel</option><option value="both" data-i18n="dx.m.both">Sonore et visuel</option><option value="none" data-i18n="dx.m.none">Aucun</option></select></td><td><button type="button" class="dx-test" data-i18n="dx.test">Tester le signal</button></td></tr></tbody>
         </table>
       </div>
-      <div class="dx-sum three">
-        <div class="dx-card"><small data-i18n="dx.s1">Règles actives</small><b data-i18n="dx.s1v">3 zones</b></div>
-        <div class="dx-card"><small data-i18n="dx.s2">Mode nuit 22h–06h</small><b data-i18n="dx.s2v">Sans signal sonore</b></div>
-        <div class="dx-card"><small data-i18n="dx.s3">Vidéo transmise</small><b data-i18n="dx.s3v">0 octet</b></div>
-      </div>
+      <dl class="dx-kpis">
+        <div><dt data-i18n="dx.s1">Règles actives</dt><dd data-i18n="dx.s1v">3 zones</dd></div>
+        <div><dt data-i18n="dx.s2">Mode nuit 22h–06h</dt><dd data-i18n="dx.s2v">Sans signal sonore</dd></div>
+        <div><dt data-i18n="dx.s3">Vidéo transmise</dt><dd data-i18n="dx.s3v">0 octet</dd></div>
+      </dl>
       <p class="dx-hint" data-i18n="dx.hint">Le signal reste sur place : aucune image ne quitte le boîtier.</p>
     </div>
 
@@ -200,159 +180,177 @@
   </div>
 </div></div></div>
         <div class="sd-stand" aria-hidden="true"><i class="sd-neck"></i><i class="sd-top"></i><i class="sd-edge"></i></div>
-        <p class="st-tag"><i></i><span data-i18n="st.tag">Poste Chef de Prévention · Réseau local</span></p>
+        <p class="st-tag" data-i18n="st.tag">Poste du responsable de prévention · Réseau local</p>
       </div>
       <div class="act-t">
-        <p class="act-k">03</p>
-        <h2 class="act-h" data-i18n="a3.h">Zéro surveillance</h2>
-        <p class="act-p" data-i18n="a3.p2">Du boîtier au bureau de prévention, seul un signal anonyme voyage.</p>
+        <h2 class="act-h" data-i18n="a3.h">Un signal arrive au bureau, jamais une image.</h2>
+        <p class="act-p" data-i18n="a3.p2">Entre le boîtier et le poste de prévention ne voyage qu'un message anonyme : la zone, l'heure et l'équipement manquant.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ACTE 4 · INSPECTION 360° -->
-<section id="boitier" class="act a4" tabindex="0" role="group" aria-label="Modèle 3D interactif du boîtier AEGIS — flèches gauche/droite pour tourner" data-cursor="↔ 360°">
+<!-- BOÎTIER 360° -->
+<section id="boitier" class="act a4" tabindex="0" role="group" aria-label="Modèle 3D interactif du boîtier AEGIS : flèches gauche et droite pour le faire tourner" data-i18n-aria="ar.model">
   <div class="a4-b">
     <div class="a4-row">
       <div>
-        <span class="drag-badge" data-i18n="a4.hint">Glisser pour pivoter · 360°</span>
-        <h2 class="act-h" data-i18n="a4.h">Conçu à l'UMONS</h2>
-        <p class="act-p" data-i18n="a4.p">Faites-le tourner : c'est notre vrai modèle CAO.</p>
+        <h2 class="act-h" data-i18n="a4.h">Le boîtier, tel qu'il sort de l'imprimante.</h2>
+        <p class="act-p" data-i18n="a4.p">C'est le modèle SolidWorks de l'équipe, imprimé en PLA. Faites-le tourner, puis ouvrez-le pour voir ce qu'il contient.</p>
       </div>
       <div class="stage-ui">
-        <button class="pill" id="exBtn" type="button"><span class="l-ex" data-i18n="hw.ex">Vue éclatée</span><span class="l-as" data-i18n="hw.as">Assembler</span></button>
-        <button class="pill" id="rstBtn" type="button" data-i18n="hw.reset">Recentrer</button>
+        <p class="drag-badge" data-i18n="a4.hint">Faites glisser pour le faire pivoter.</p>
+        <button class="btn btn-ghost" id="exBtn" type="button"><span class="l-ex" data-i18n="hw.ex">Vue éclatée</span><span class="l-as" data-i18n="hw.as">Assembler</span></button>
+        <button class="btn btn-ghost" id="rstBtn" type="button" data-i18n="hw.reset">Recentrer</button>
       </div>
     </div>
-    <div class="fcards">
-      <div class="fcard"><h3 data-i18n="sp.h">Matériel</h3><ul>
-        <li data-i18n="a4.m1">Raspberry Pi 5 + refroidissement</li><li data-i18n="a4.m2">Caméra à vision infrarouge</li><li data-i18n="a4.m3">Splitter PoE : un seul câble</li><li data-i18n="a4.m4">Boîtier imprimé en 3D (PLA)</li></ul></div>
-      <div class="fcard"><h3 data-i18n="sw.h">Logiciel</h3><ul>
-        <li data-i18n="a4.s1">Serveur local dans le boîtier</li><li data-i18n="a4.s2">IA YOLO, EPI par EPI</li><li data-i18n="a4.s3">Interface web de statistiques</li></ul></div>
+    <div class="specs">
+      <dl>
+        <dt data-i18n="sp.h">Matériel</dt>
+        <dd data-i18n="a4.m1">Raspberry Pi 5 avec refroidissement</dd>
+        <dd data-i18n="a4.m2">Caméra à vision infrarouge</dd>
+        <dd data-i18n="a4.m3">Splitter PoE</dd>
+        <dd data-i18n="a4.m4">Coque imprimée en 3D (PLA)</dd>
+      </dl>
+      <dl>
+        <dt data-i18n="sw.h">Logiciel</dt>
+        <dd data-i18n="a4.s1">Serveur local dans le boîtier</dd>
+        <dd data-i18n="a4.s2">Détection YOLO, équipement par équipement</dd>
+        <dd data-i18n="a4.s3">Interface web de statistiques</dd>
+      </dl>
     </div>
   </div>
 </section>
 
-<!-- DOSSIER B2B · BENTO -->
+<!-- DOSSIER -->
 <section id="dossier" class="dos">
   <div class="wrap">
-    <p class="kicker rv"><span class="k">—</span> <span data-i18n="d.k">Dossier entreprise</span></p>
-    <h2 class="dos-h rv" data-i18n="d.h">Le dossier B2B, en une page.</h2>
-    <div class="bento">
-      <div class="bc b-num rv"><b data-count="128939" data-sep>128 939</b><span data-i18n="d.n1">accidents du travail par an en Belgique<small>Source : FEDRIS 2024</small></span></div>
-      <div class="bc b-num rv"><b data-count="200000" data-sep data-pre="≈ " data-suf=" €">≈ 200 000 €</b><span data-i18n="d.n2">coût moyen par accident grave</span></div>
-      <div class="bc b-num b-or rv"><b data-count="38000" data-sep data-suf=" €">38 000 €</b><span data-i18n="d.n3">pack industriel de 10 boîtiers</span></div>
-      <div class="bc b-roi rv" id="cmp">
-        <h3 data-i18n="d.roi">Retour sur investissement</h3>
+
+    <div class="dos-hd">
+      <h2 data-i18n="d.h">Le prix d'un accident, le prix d'AEGIS.</h2>
+      <p data-i18n="d.lead">En 2024, la Belgique a enregistré 128&nbsp;939 accidents du travail (Fedris). Le port des équipements de protection dépend encore du facteur humain : AEGIS aide à le faire respecter sans filmer personne.</p>
+    </div>
+
+    <div class="sec" id="offre">
+      <h3 data-i18n="o.h">L'offre pour un site industriel</h3>
+      <div class="sec-b">
+        <p class="sec-lead" data-i18n="o.p">Le pack comprend dix boîtiers, le câblage, le calibrage et la formation de vos équipes.</p>
+        <div class="price">
+          <div><b>20&nbsp;000&nbsp;€</b><span data-i18n="o.i">à l'installation, une seule fois</span></div>
+          <div><b>1&nbsp;500&nbsp;€</b><span data-i18n="o.m">par mois d'abonnement</span></div>
+        </div>
+        <p class="sec-note" data-i18n="o.y">Soit 38&nbsp;000&nbsp;€ la première année pour dix boîtiers.</p>
+      </div>
+    </div>
+
+    <div class="sec" id="roi">
+      <h3 data-i18n="d.roi">Calculez votre retour sur investissement</h3>
+      <div class="sec-b">
         <div class="sim">
-          <div class="sim-in">
-            <label for="roiN" data-i18n="d.sim.cams">Nombre de caméras équipées</label>
-            <div class="sim-ctl"><input type="range" id="roiN" min="2" max="50" step="1" value="10"><output id="roiNv" for="roiN">10</output></div>
-            <small data-i18n="d.sim.unit">3 800 € par boîtier</small>
-          </div>
-          <div class="sim-out">
-            <div><span data-i18n="d.sim.inv">Investissement AEGIS</span><b id="roiInv" class="or">38 000 €</b></div>
-            <div><span data-i18n="d.sim.acc">Un accident grave évité</span><b id="roiAcc">200 000 €</b></div>
-            <div><span data-i18n="d.sim.net">Économie nette estimée</span><b id="roiNet" class="g">162 000 €</b></div>
-            <div><span data-i18n="d.sim.pay">Amortissement</span><b><span id="roiPay">2,3</span> <span data-i18n="d.sim.mo">mois</span></b></div>
-          </div>
+          <label for="roiN" data-i18n="d.sim.cams">Nombre de boîtiers installés</label>
+          <div class="sim-ctl"><input type="range" id="roiN" min="2" max="50" step="1" value="10"><output id="roiNv" for="roiN">10</output></div>
+          <p class="sim-out"><span data-i18n="d.sim.a">Première année :</span> <b id="roiInv">38&nbsp;000&nbsp;€</b>. <span data-i18n="d.sim.b">Si un seul accident grave est évité, vous épargnez</span> <b id="roiAcc">200&nbsp;000&nbsp;€</b>, <span data-i18n="d.sim.c">soit une économie de</span> <b id="roiNet">162&nbsp;000&nbsp;€</b> <span data-i18n="d.sim.d">et un investissement amorti en</span> <b><span id="roiPay">2,3</span> <span data-i18n="d.sim.mo">mois</span></b>.</p>
         </div>
-        <div class="bar-row"><div class="bar-l"><span data-i18n="d.r1">Coût de l'inaction · un accident grave</span><b>200 000 €</b></div><div class="bar"><i class="b1" style="--w:100%"></i></div></div>
-        <div class="bar-row"><div class="bar-l"><span data-i18n="d.r2">Investissement AEGIS</span><b class="or" id="roiInv2">38 000 €</b></div><div class="bar"><i class="b2" id="roiBar" style="--w:19%"></i></div></div>
-        <p class="note" data-i18n="d.rn">Hypothèse de l'équipe AEGIS : un seul accident grave évité par an, à 200 000 €. Estimation indicative.</p>
+        <p class="sec-note" data-i18n="d.rn">Hypothèse prudente de l'équipe : 200&nbsp;000&nbsp;€ pour un accident grave (notre rapport évoque jusqu'à 400&nbsp;000&nbsp;€), 3&nbsp;800&nbsp;€ par boîtier la première année. Estimation indicative.</p>
       </div>
-      <div class="bc b-eth rv">
-        <h3 data-i18n="d.eth">Éthique</h3>
-        <p class="bc-big" data-i18n="d.eth1">Conçu pour la conformité RGPD &amp; CCT n° 68</p>
-        <p class="eth-sub" data-i18n="d.eth2">Aucune donnée nominative</p>
-        <div class="flow" aria-label="Flux de données">
-          <div class="fn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 7.500h11v9H3zM14 11l7-3.500v9L14 13"/></svg><b data-i18n="d.p1">Caméra IP</b></div>
-          <div class="fl"><i></i></div>
-          <div class="fn core"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 20 6v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6zM9 12l2.200 2.200L15.500 10"/></svg><b data-i18n="d.p2">Boîtier local · Anonymisation</b></div>
-          <em class="fx" data-i18n="d.p4">✕ Cloud bloqué</em>
-          <div class="fl"><i></i></div>
-          <div class="fn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 12h.010M8.500 15.500a5 5 0 0 1 0-7M15.500 8.500a5 5 0 0 1 0 7M5.600 18.400a9 9 0 0 1 0-12.800M18.400 5.600a9 9 0 0 1 0 12.800"/></svg><b data-i18n="d.p3">Signal anonyme</b></div>
-        </div>
-        <ul><li data-i18n="p1.t">Aucun stockage d'images</li><li data-i18n="p2.t">Aucune reconnaissance faciale</li><li data-i18n="p3.t">Outil statistique, pas disciplinaire</li></ul>
-      </div>
-      <div class="bc b-use rv">
-        <h3 data-i18n="d.use">Cas d'usage</h3>
-        <p class="bc-big" data-i18n="d.use1">Usines &amp; chantiers</p>
-        <ul class="uses">
-          <li><b data-i18n="uc.1t">Sites industriels &amp; ateliers</b><span data-i18n="uc.1d">Lignes de production, maintenance et zones à risque mécanique</span></li>
-          <li><b data-i18n="uc.2t">Chantiers temporaires ou mobiles</b><span data-i18n="uc.2d">Coactivité, terrassement et zones de levage</span></li>
-          <li><b data-i18n="uc.3t">Logistique &amp; quais de chargement</b><span data-i18n="uc.3d">Circulation d'engins et zones de manœuvre</span></li>
-          <li><b data-i18n="uc.4t">Accès sous-traitants &amp; visiteurs</b><span data-i18n="uc.4d">Vérification automatique avant entrée en zone réglementée</span></li>
+    </div>
+
+    <div class="sec" id="anonymat">
+      <h3 data-i18n="d.eth">L'anonymat est dans la conception</h3>
+      <div class="sec-b">
+        <p class="sec-lead" data-i18n="d.flowtxt">Le boîtier analyse l'image de sa caméra sur place, puis n'envoie au poste de prévention qu'un signal anonyme.</p>
+        <ul class="plain">
+          <li data-i18n="p1.t">Aucune image n'est stockée ni envoyée dans le cloud.</li>
+          <li data-i18n="p2.t">Aucune reconnaissance faciale : AEGIS ne sait pas qui est la personne.</li>
+          <li data-i18n="p3.t">Un outil de statistiques de prévention, pas un outil de sanction.</li>
+          <li data-i18n="p4.t">Conçu pour respecter le RGPD et la convention collective n° 68.</li>
         </ul>
       </div>
-      <div class="bc b-perf rv">
-        <h3 data-i18n="pf.h">Performances mesurées · Pipeline Edge AI</h3>
-        <p class="bc-big" data-i18n="pf.s">Banc d'essai sur le jeu public SH17 : 810 images de test.</p>
-        <div class="perf-g">
-          <div class="pm pm-ring"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/></svg><b>93&nbsp;%</b></div><p data-i18n="pf.m1">Précision casque</p><small data-i18n="pf.n1">0,93 simple · 0,94 TTA (têtes lisibles ≥ 24 px) · rappel 0,91 / 0,92</small></div>
-          <div class="pm pm-ring"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/></svg><b>93&nbsp;%</b></div><p data-i18n="pf.m2">Précision gilet haute visibilité</p><small data-i18n="pf.n2">0,93 simple · 0,93 TTA (810 images) · rappel 0,90 / 0,92</small></div>
-          <div class="pm pm-big"><b>10 s</b><p data-i18n="pf.m3">Confirmation anti-faux positifs</p><small data-i18n="pf.n3">Le problème doit durer avant toute alerte locale</small></div>
-          <div class="pm pm-big"><b data-i18n="pf.m4.v">0 image</b><p data-i18n="pf.m4">Anonymisation immédiate</p><small data-i18n="pf.n4">Aucune donnée nominative</small></div>
-        </div>
-        <p class="note" data-i18n="pf.note">Mesures hors terrain, vitesse non encore mesurée sur Raspberry Pi. Toutes tailles de têtes confondues, le rappel casque est de 0,75 : les têtes très petites sont souvent manquées. Images SH17 : licence CC BY-NC-SA 4.0.</p>
+    </div>
+
+    <div class="sec" id="usage">
+      <h3 data-i18n="d.use">Où AEGIS s'installe</h3>
+      <div class="sec-b">
+        <ul class="uses">
+          <li><b data-i18n="uc.1t">Sites industriels et ateliers</b><span data-i18n="uc.1d">Lignes de production, maintenance et zones à risque mécanique.</span></li>
+          <li><b data-i18n="uc.2t">Chantiers temporaires ou mobiles</b><span data-i18n="uc.2d">Coactivité, terrassement et zones de levage.</span></li>
+          <li><b data-i18n="uc.3t">Logistique et quais de chargement</b><span data-i18n="uc.3d">Circulation d'engins et zones de manœuvre.</span></li>
+          <li><b data-i18n="uc.4t">Accès des sous-traitants et visiteurs</b><span data-i18n="uc.4d">Vérification automatique avant l'entrée en zone réglementée.</span></li>
+        </ul>
       </div>
-      <div class="bc b-team rv">
-        <h3 data-i18n="d.team">Équipe · F.P.Ms UMONS</h3>
-        <p class="bc-big" data-i18n="team.h">Neuf étudiants ingénieurs, une obsession : zéro accident.</p>
+    </div>
+
+    <div class="sec" id="mesures">
+      <h3 data-i18n="pf.h">Ce que nous avons mesuré</h3>
+      <div class="sec-b">
+        <p class="sec-lead" data-i18n="pf.s">Sur le jeu d'images public SH17, le modèle atteint une précision de 0,93 pour le casque et de 0,93 pour le gilet haute visibilité.</p>
+        <figure class="shot"><img src="assets/img/yolo-avec.jpg" width="940" height="659" loading="lazy" alt="Capture du prototype : l'IA encadre la personne, sa tête et ses gants ; le visage est flouté."><figcaption data-i18n="pf.cap">Capture du prototype. Le visage est flouté pour cette présentation.</figcaption></figure>
+        <p class="sec-note" data-i18n="pf.note">Ces mesures portent sur 810 images de test et ont été faites hors terrain, et la vitesse n'a pas encore été mesurée sur le Raspberry Pi. Toutes tailles de têtes confondues, le rappel du casque est de 0,75 : les têtes très petites sont souvent manquées. Images SH17 sous licence CC BY-NC-SA 4.0.</p>
+      </div>
+    </div>
+
+    <div class="sec" id="terrain">
+      <h3 data-i18n="d.team">Construit avec ceux qui l'utiliseront</h3>
+      <div class="sec-b">
+        <p class="sec-lead" data-i18n="team.h">Plus de vingt rencontres sur le terrain avec des conseillers en prévention, des chefs de chantier et des directeurs de site, et huit lettres d'intention d'entreprises de l'industrie et de la construction. Ce ne sont pas encore des contrats.</p>
         <div class="roster">
-          <div class="pole">
-            <span class="badge" data-i18n="team.p1">Business &amp; stratégie</span>
+          <div>
+            <h4 data-i18n="team.p1">Business et stratégie</h4>
             <ul>
-              <li><b>Ugo Deproote</b><a class="mono" href="mailto:ugo.deproote@student.umons.ac.be" data-cursor="Écrire">ugo.deproote@student.umons.ac.be</a></li>
-              <li><b>Léa Stevenart</b><a class="mono" href="mailto:lea.stevenart@student.umons.ac.be" data-cursor="Écrire">lea.stevenart@student.umons.ac.be</a></li>
-              <li><b>Liam Bernier</b><a class="mono" href="mailto:liam.bernier@student.umons.ac.be" data-cursor="Écrire">liam.bernier@student.umons.ac.be</a></li>
+              <li><b>Ugo Deproote</b><a href="mailto:ugo.deproote@student.umons.ac.be">ugo.deproote@student.umons.ac.be</a></li>
+              <li><b>Léa Stevenart</b><a href="mailto:lea.stevenart@student.umons.ac.be">lea.stevenart@student.umons.ac.be</a></li>
+              <li><b>Liam Bernier</b><a href="mailto:liam.bernier@student.umons.ac.be">liam.bernier@student.umons.ac.be</a></li>
             </ul>
           </div>
-          <div class="pole">
-            <span class="badge" data-i18n="team.p2">R&amp;D &amp; ingénierie</span>
+          <div>
+            <h4 data-i18n="team.p2">R&amp;D et ingénierie</h4>
             <ul>
               <li><b>Yanis Dewolf</b></li><li><b>Pierre Cawet</b></li><li><b>Mathys Ficarotta</b></li><li><b>Hugo Godfroid</b></li><li><b>Luna Renard</b></li><li><b>Romain Bequet</b></li>
             </ul>
           </div>
         </div>
+        <p class="sec-note" data-i18n="team.n">Neuf étudiants ingénieurs de la Faculté Polytechnique de Mons (UMONS).</p>
       </div>
-      <div class="bc b-faq rv">
-        <h3 data-i18n="d.faq">Questions</h3>
-        <div class="qas">
-      <details class="qa" name="faq" open><summary><span data-i18n="q1">Faut-il changer nos caméras ?</span><i></i></summary><p data-i18n="a1">Non. Le boîtier récupère le flux de vos caméras classiques déjà installées. C'est du Plug &amp; Play.</p></details>
-      <details class="qa" name="faq"><summary><span data-i18n="q2">Des images sont-elles stockées ?</span><i></i></summary><p data-i18n="a2">Non. Le flux est analysé en direct dans le boîtier. Aucune image n'est stockée ni envoyée dans le cloud.</p></details>
-      <details class="qa" name="faq"><summary><span data-i18n="q3">Peut-on identifier ou sanctionner un ouvrier ?</span><i></i></summary><p data-i18n="a3">Non. Il n'y a aucune reconnaissance faciale et les rapports sont 100 % anonymes. AEGIS est un outil statistique, pas disciplinaire.</p></details>
-      <details class="qa" name="faq"><summary><span data-i18n="q4">Quels équipements sont détectés ?</span><i></i></summary><p data-i18n="a4">Priorité au casque et au gilet haute visibilité, les deux équipements contrôlés par défaut. L'architecture est extensible à d'autres EPI, à entraîner et valider sur votre site.</p></details>
-      <details class="qa" name="faq"><summary><span data-i18n="q5">Comment démarrer ?</span><i></i></summary><p data-i18n="a5">Remplissez le formulaire de contact : nous organisons une démonstration ou un test pilote gratuit d'un mois sur une zone critique de votre site.</p></details>
     </div>
+
+    <div class="sec" id="faq">
+      <h3 data-i18n="d.faq">Questions fréquentes</h3>
+      <div class="sec-b qas">
+        <details class="qa" name="faq" open><summary><span data-i18n="q1">Faut-il changer nos caméras ?</span><i aria-hidden="true"></i></summary><p data-i18n="a1">Le boîtier a sa propre caméra et sait aussi lire le flux de vos caméras déjà installées.</p></details>
+        <details class="qa" name="faq"><summary><span data-i18n="q2">Des images sont-elles stockées ?</span><i aria-hidden="true"></i></summary><p data-i18n="a2">Le flux est analysé en direct dans le boîtier : aucune image n'est stockée ni envoyée dans le cloud.</p></details>
+        <details class="qa" name="faq"><summary><span data-i18n="q3">Peut-on identifier ou sanctionner un ouvrier ?</span><i aria-hidden="true"></i></summary><p data-i18n="a3">AEGIS n'utilise aucune reconnaissance faciale et ses rapports sont anonymes : c'est un outil de statistiques, pas un outil disciplinaire.</p></details>
+        <details class="qa" name="faq"><summary><span data-i18n="q4">Quels équipements sont détectés ?</span><i aria-hidden="true"></i></summary><p data-i18n="a4">Le casque et le gilet haute visibilité, les deux équipements contrôlés par défaut. L'architecture peut être étendue à d'autres équipements, à entraîner et valider sur votre site.</p></details>
+        <details class="qa" name="faq"><summary><span data-i18n="q5">Comment démarrer ?</span><i aria-hidden="true"></i></summary><p data-i18n="a5">Écrivez-nous avec le formulaire ci-dessous : nous organisons une démonstration ou un test pilote gratuit d'un mois sur une zone critique de votre site.</p></details>
       </div>
-      <div class="bc b-ct rv" id="contact">
-        <div class="ct-l">
-          <p class="bc-big" data-i18n="ct.p2">Une démonstration ou un test pilote sur votre site.</p>
-        </div>
+    </div>
+
+    <div class="sec ct" id="contact">
+      <h3 data-i18n="ct.h">Parlons de votre site</h3>
+      <div class="sec-b">
+        <p class="sec-lead" data-i18n="ct.p2">Une démonstration, ou un test pilote sur une zone de votre site.</p>
         <form class="form" id="form" novalidate>
-      <label><span data-i18n="f.name">Nom *</span><input name="nom" required autocomplete="name"></label>
-      <label><span>Email *</span><input name="email" type="email" required autocomplete="email"></label>
-      <label><span data-i18n="f.co">Entreprise</span><input name="entreprise" autocomplete="organization"></label>
-      <label><span data-i18n="f.msg">Message</span><textarea name="message" rows="4"></textarea></label>
-      <button class="btn btn-lg" type="submit"><span data-i18n="f.send">Envoyer la demande</span><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="square"/></svg></button>
-      <p class="fine" id="formMsg" data-i18n="f.fine">En soumettant ce formulaire, votre messagerie s'ouvrira avec les informations pré-remplies.</p>
-    </form>
+          <label><span data-i18n="f.name">Nom *</span><input name="nom" required autocomplete="name"></label>
+          <label><span data-i18n="f.mail">Adresse e-mail *</span><input name="email" type="email" required autocomplete="email"></label>
+          <label><span data-i18n="f.co">Entreprise</span><input name="entreprise" autocomplete="organization"></label>
+          <label><span data-i18n="f.msg">Message</span><textarea name="message" rows="4"></textarea></label>
+          <button class="btn btn-lg" type="submit" data-i18n="f.send">Envoyer la demande</button>
+          <p class="fine" id="formMsg" data-i18n="f.fine">En envoyant ce formulaire, votre messagerie s'ouvre avec les informations pré-remplies.</p>
+        </form>
       </div>
     </div>
+
   </div>
 </section>
 </main>
 
 <footer class="foot">
-  <div class="wrap foot-in">
-    <a href="#hero" class="logo" data-cursor="Haut"><svg class="emblem" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#111318"/><rect x=".5" y=".5" width="47" height="47" rx="11.5" fill="none" stroke="#ffffff" stroke-opacity=".12"/><path d="M13 34 22.1 11.5h3.8L35 34h-4.6L24 17.6 17.6 34Z" fill="#fff"/><rect x="17" y="26" width="14" height="3.6" rx="1.8" fill="#FF5A00"/></svg><span><b>AEGIS</b><em>PRO TECH</em></span></a>
-    <p data-i18n="foot">© 2026 AEGIS PRO TECH — Faculté Polytechnique de Mons (UMONS). Tous droits réservés.</p>
+  <div class="foot-in">
+    <a href="#hero" class="logo"><svg class="emblem" viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#111318"/><path d="M13 34 22.1 11.5h3.8L35 34h-4.6L24 17.6 17.6 34Z" fill="#fff"/><rect x="17" y="26" width="14" height="3.6" rx="1.8" fill="#FF5A00"/></svg><span>AEGIS Pro Tech</span></a>
+    <p data-i18n="foot">© 2026 AEGIS Pro Tech. Faculté Polytechnique de Mons (UMONS). Tous droits réservés.</p>
   </div>
 </footer>
 
 <script src="assets/vendor/lenis.min.js"></script>
-<script type="module" src="assets/js/main.js?v=35"></script>
+<script type="module" src="assets/js/main.js?v=51"></script>
 </body>
 </html>

@@ -2,20 +2,16 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from '../vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from '../vendor/three/addons/environments/RoomEnvironment.js';
-import { EffectComposer } from '../vendor/three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from '../vendor/three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from '../vendor/three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from '../vendor/three/addons/postprocessing/OutputPass.js';
-import { ShaderPass } from '../vendor/three/addons/postprocessing/ShaderPass.js';
-import { initProof } from './proof.js?v=35';
-import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=35';
+import { buildCamera } from './camera.js?v=51';
+import { initProof } from './proof.js?v=51';
+import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=51';
 
 /* ------------------------------------------------------------------ */
 const HIDE_PARTS = ['body69062', 'body935', 'body27961'];   // pièces du CAD masquées (splitter PoE hors position, optique, plaque)
 const TEAM_EMAIL = 'ugo.deproote@student.umons.ac.be';      // ← destinataire du formulaire de contact
 /* ------------------------------------------------------------------ */
 
-const GLB_URL = 'assets/boitier.glb?v=14';
+const GLB_URL = 'assets/boitier.glb?v=14';   // modèle imprimé : jamais modifié
 
 const qs = new URLSearchParams(location.search);
 const SNAP = qs.has('snap');
@@ -49,34 +45,49 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
 
 /* ============================ SCÈNE 3D ============================ */
 const canvas = $('#gl');
-let useBloom = false;
-let renderer, scene, camera, rig, model, beam, halo, dust, beamPts, beamSeed, composer, bloomComposer, ledLight, floorGlow, softLight, backGlow, mixPass;
-const bloomL = new THREE.Layers(), darkMat = new THREE.MeshBasicMaterial({ color: 0x000000 }), saved = new Map();
-// faisceau optique : position (repère du GLB, mètres), direction, longueur, rayon. Réglé sur la lentille sous la visière.
-// Le modèle est normalisé au chargement (centré en 0,0,0 ; plus grande dimension = NORM mètres) : ces valeurs sont donc relatives
-// au centre de l'objet. Si le futur boitier.glb a l'optique ailleurs, il suffit d'ajuster BEAM.pos / BEAM.dir.
+let renderer, scene, camera, rig, model, fov, camGroup, ledLight, softLight;
+// Le modèle est normalisé au chargement (centré en 0,0,0 ; plus grande dimension = NORM mètres).
 const NORM = .225;
-// éclaté vertical de l'acte 2 (m) : coque +0,068 · carte Pi 5 + radiateur +0,025 · châssis -0,035
-const XV = { body12167: .068, body31097: -.035 };
-const ENV_I = .45;   // intensité de l'environnement studio (RoomEnvironment + PMREM) : reflets métalliques sur radiateur, chanfreins, châssis
-const BEAM = { pos: [.098, .0035, 0], dir: [1, -.06, 0], len: .12, r: .034 };
+// éclaté vertical de l'acte 2 (m) : coque +0,068 · carte Pi 5 + radiateur +0,025 · châssis et caméra -0,035
+const XV = { body12167: .105, body31097: -.035, camera: -.035, body55189: .008 };
+const ENV_I = .45;   // intensité de l'environnement studio (RoomEnvironment + PMREM) : reflets sur radiateur, chanfreins, châssis
 const parts = {};
 let glOK = false;
 
-// décalage d'éclaté (mm) par pièce
+// décalage d'éclaté (mm) par pièce ; la caméra suit le châssis et avance un peu pour se montrer
 const EX = {
   body12167: [0, 62, 0],  body31097: [0, -64, 0], body55189: [0, -20, 0], body27961: [0, 0, 58],
   body69062: [0, 16, 52], body935: [-54, -6, 0],  body67541: [0, -38, 0], body67406: [0, -44, 0],
-  body67177: [0, -42, 0], body55342: [0, -42, 0], body67291: [0, -42, 0], body67583: [0, -42, 0]
+  body67177: [0, -42, 0], body55342: [0, -42, 0], body67291: [0, -42, 0], body67583: [0, -42, 0],
+  camera: [26, -64, 0]
 };
-// Palette « studio hardware » fidèle au rendu SolidWorks. L'orange AEGIS est réservé à la LED et au faisceau optique.
+// Palette « studio hardware » fidèle au rendu SolidWorks. L'orange AEGIS est réservé à la LED et au champ de vision.
 const MAT = {
   body12167: { color: 0xcfd4dc, roughness: .34, metalness: .22, clearcoat: .25, clearcoatRoughness: .4, envMapIntensity: .6 },   // coque gris clair satiné
-  body31097: { color: 0x16181d, roughness: .42, metalness: .55 },                                                               // châssis + bloc optique, noir graphite anodisé
-  body55189: { color: 0x15171b, roughness: .44, metalness: .62, clearcoat: .45, clearcoatRoughness: .32 },                      // Raspberry Pi 5 : noir obsidienne satiné
+  body31097: { color: 0x2b2e35, roughness: .36, metalness: .5, envMapIntensity: .9 },                                                               // châssis, noir graphite anodisé
+  body55189: { color: 0x262a31, roughness: .38, metalness: .55, clearcoat: .5, clearcoatRoughness: .28, envMapIntensity: .9 },                      // Raspberry Pi 5 : noir obsidienne satiné
   body67541: { color: 0xd5dae2, roughness: .22, metalness: .9 },                                                                // radiateur aluminium brossé
   body67406: { color: 0x202228, roughness: .4, metalness: .2, emissive: 0xff5a00, emissiveIntensity: 0 }                        // LED d'état
 };
+
+const _lp = new THREE.Vector3(), _ld0 = new THREE.Vector3();
+// face avant de l'objectif et direction de visée, en coordonnées monde
+const lensWorld = out => out.copy(camGroup.userData.lens).applyMatrix4(camGroup.matrixWorld);
+const lensDir = out => out.set(1, 0, 0).transformDirection(camGroup.matrixWorld);
+
+// champ de vision : quatre repères d'angle, comme le viseur d'un appareil photo, à quatre centimètres devant l'objectif (traits de 1 px, aucune lueur)
+function buildFov(){
+  const D = .04, hz = D * Math.tan(.4), hy = D * Math.tan(.28), k = .26, pos = [];
+  [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([a, b]) => {
+    const z = a * hz, y = b * hy;
+    pos.push(D, y, z, D, y - b * hy * 2 * k, z, D, y, z, D, y, z - a * hz * 2 * k);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+  m.frustumCulled = false; m.visible = false;
+  return m;
+}
 
 function buildScene(gltf){
   model = gltf.scene;
@@ -92,7 +103,6 @@ function buildScene(gltf){
   });
   HIDE_PARTS.forEach(n => { if (parts[n]) parts[n].visible = false; });
   // normalisation : boîte englobante des pièces visibles → centrée sur l'origine, mise à l'échelle standard (NORM).
-  // Cadrages et animations restent valides quand boitier.glb est remplacé par un autre modèle CAO.
   model.position.set(0, 0, 0); model.scale.setScalar(1); model.updateMatrixWorld(true);
   const box = new THREE.Box3();
   Object.values(parts).forEach(m => { if (m.visible) box.union(new THREE.Box3().setFromObject(m)); });
@@ -101,6 +111,12 @@ function buildScene(gltf){
     const k = NORM / Math.max(size.x, size.y, size.z, 1e-6);
     model.scale.setScalar(k); model.position.copy(ctr).multiplyScalar(-k);
   }
+  // caméra infrarouge ajoutée dans le repère du modèle (le GLB lui-même n'est pas modifié)
+  camGroup = buildCamera(THREE);
+  camGroup.userData.ex = new THREE.Vector3(...EX.camera).multiplyScalar(.001);
+  parts.camera = camGroup;
+  fov = buildFov(); fov.position.copy(camGroup.userData.lens); camGroup.add(fov);
+  model.add(camGroup);
   rig.add(model);
 }
 
@@ -108,127 +124,36 @@ function initGL(){
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { return false; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(0x000000, 0);   // transparent : le calque typographique #depth reste visible derrière le boîtier
+  renderer.setClearColor(0x000000, 0);
 
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x000000, .042);   // brouillard atmosphérique : la profondeur se fond dans le noir
+  scene.fog = new THREE.FogExp2(0x000000, .042);
   camera = new THREE.PerspectiveCamera(32, 1, .1, 60);
   camera.position.set(0, 0, 6.5);
 
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
-  // éclairage studio 3 points : key blanche douce, rim froide rasante (arêtes, visière, relief), contre-jour chaud discret
+  // éclairage de studio : une lumière principale, un contre-jour froid pour détacher les arêtes, un léger remplissage. Pas de lumière colorée.
   const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(-3, 4, 5); scene.add(key);
-  const rimC = new THREE.PointLight(0x7dd3fc, 26, 16); rimC.position.set(-4.6, 1.4, -1.6); scene.add(rimC);
-  const rimO = new THREE.PointLight(0xff5a00, 9, 14); rimO.position.set(4.6, -.4, -2.4); scene.add(rimO);
+  const rim = new THREE.DirectionalLight(0xdfe7f6, 2.2); rim.position.set(4.5, 1.6, -4); scene.add(rim);
+  const rim2 = new THREE.DirectionalLight(0xdfe7f6, 1.4); rim2.position.set(-4.5, 1.2, -4); scene.add(rim2);
+  const fill = new THREE.DirectionalLight(0xffffff, .3); fill.position.set(3, -1.5, 3); scene.add(fill);
   scene.add(new THREE.AmbientLight(0x2a2e36, .45));
-  // lumière orange synchronisée sur la LED : elle éclaire réellement la courbe de la coque
+  // reflet orange de la LED sur la coque, très court
   ledLight = new THREE.PointLight(0xff5a00, 0, 5, 2); scene.add(ledLight);
-
-  // halo radial doux derrière le produit (suit le boîtier) ; aucun décor autour
-  const hc = document.createElement('canvas'); hc.width = hc.height = 256; const hx = hc.getContext('2d');
-  const hg = hx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  hg.addColorStop(0, 'rgba(125,211,252,.075)'); hg.addColorStop(.35, 'rgba(70,110,150,.03)'); hg.addColorStop(1, 'rgba(5,6,8,0)');
-  hx.fillStyle = hg; hx.fillRect(0, 0, 256, 256);
-  halo = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hc), transparent: true, depthWrite: false, fog: false }));
-  halo.position.z = -4; scene.add(halo);
-
-  // sol studio : disque lumineux aplati sous le produit, dégradé radial → noir pur (aucun horizon), ancre le boîtier dans l'espace
-  const fc = document.createElement('canvas'); fc.width = fc.height = 256; const fx = fc.getContext('2d');
-  const fg = fx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  fg.addColorStop(0, 'rgba(160,178,205,.30)'); fg.addColorStop(.28, 'rgba(110,125,150,.14)'); fg.addColorStop(.62, 'rgba(60,70,90,.04)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
-  fx.fillStyle = fg; fx.fillRect(0, 0, 256, 256);
-  floorGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fc), transparent: true, depthWrite: false, fog: false }));
-  floorGlow.renderOrder = -1; scene.add(floorGlow);
+  softLight = new THREE.PointLight(0xdfe8ff, 0, 7, 2); scene.add(softLight);
 
   rig = new THREE.Group(); scene.add(rig);
-
-  // faisceau optique (étape 1) : cône volumétrique discret devant la lentille, en orange AEGIS
-  beam = new THREE.Mesh(new THREE.ConeGeometry(BEAM.r, BEAM.len, 48, 1, true), new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { u: { value: 0 } },
-    vertexShader: 'varying float vY;varying float vF;void main(){vY=position.y;vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);vF=abs(dot(n,normalize(-mv.xyz)));gl_Position=projectionMatrix*mv;}',
-    fragmentShader: 'varying float vY;varying float vF;uniform float u;void main(){float t=clamp((vY/' + BEAM.len.toFixed(4) + ')+.5,0.,1.);float a=u*.085*pow(1.-t,1.6)*smoothstep(0.,.14,t+.02)*pow(smoothstep(.18,1.,vF),1.6);gl_FragColor=vec4(1.,.42,.08,a);}'
-  }));
-  beam.geometry.translate(0, -BEAM.len / 2, 0);            // sommet à l'origine, ouverture vers -Y
-  beam.position.set(...BEAM.pos); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(...BEAM.dir).normalize());
-  beam.visible = false; rig.add(beam);
-  // micro-particules qui glissent le long du faisceau
-  const BN = 70; beamSeed = Float32Array.from({ length: BN * 3 }, () => Math.random());
-  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(BN * 3), 3));
-  beamPts = new THREE.Points(bg, new THREE.PointsMaterial({ color: 0xffb27a, size: .015, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-  beamPts.frustumCulled = false; beam.add(beamPts);
-
-  // acte 3 : faisceau optique discret vers la droite, éclairage studio doux, fine impulsion « signal anonyme » vers l'écran
-  softLight = new THREE.PointLight(0xdfe8ff, 0, 7, 2); scene.add(softLight);
-  // acte 2 : halo rétro-éclairé doux derrière l'assemblage éclaté
-  const bc = document.createElement('canvas'); bc.width = bc.height = 256; const bx2 = bc.getContext('2d');
-  const bgr = bx2.createRadialGradient(128, 128, 0, 128, 128, 128);
-  bgr.addColorStop(0, 'rgba(150,190,255,.26)'); bgr.addColorStop(.4, 'rgba(90,130,200,.10)'); bgr.addColorStop(1, 'rgba(0,0,0,0)');
-  bx2.fillStyle = bgr; bx2.fillRect(0, 0, 256, 256);
-  backGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false, fog: false }));
-  backGlow.renderOrder = -2; backGlow.visible = false; scene.add(backGlow);
-
-  // poussière lumineuse en profondeur
-  const N = 650, pos = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++){ pos[i * 3] = (Math.random() - .5) * 20; pos[i * 3 + 1] = (Math.random() - .5) * 11; pos[i * 3 + 2] = -14 + Math.random() * 19; }
-  const dc = document.createElement('canvas'); dc.width = dc.height = 32; const dx = dc.getContext('2d');
-  const dg = dx.createRadialGradient(16, 16, 0, 16, 16, 16); dg.addColorStop(0, 'rgba(255,255,255,1)'); dg.addColorStop(1, 'rgba(255,255,255,0)'); dx.fillStyle = dg; dx.fillRect(0, 0, 32, 32);
-  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  dust = new THREE.Points(pg, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(dc), color: 0x9fd8ff, size: .06, transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending }));
-  scene.add(dust);
-  beamPts.material.map = dust.material.map; beamPts.material.needsUpdate = true;
-  // bloom sélectif léger (seuil .88, force .38, rayon .45) : seuls la LED et le faisceau rayonnent, la coque reste nette.
-  // Désactivé sur écrans très denses (mobiles) pour tenir 60 FPS.
-  useBloom = (devicePixelRatio || 1) <= 2;
-  if (useBloom){
-    bloomL.set(1);
-    [parts.body67406, beam, beamPts].forEach(o => o && o.layers.enable(1));
-    bloomComposer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }));
-    bloomComposer.renderToScreen = false;
-    bloomComposer.addPass(new RenderPass(scene, camera));
-    bloomComposer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .38, .45, .88));
-    composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
-    composer.addPass(new RenderPass(scene, camera));
-    const mix = mixPass = new ShaderPass(new THREE.ShaderMaterial({
-      uniforms: { baseTexture: { value: null }, bloomTexture: { value: bloomComposer.renderTarget2.texture }, uAb: { value: 0 } },
-      vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      // alpha conservé (calque typographique derrière) ; uAb = micro-décalage chromatique, non nul seulement aux pics de vitesse
-      fragmentShader: 'uniform sampler2D baseTexture;uniform sampler2D bloomTexture;uniform float uAb;varying vec2 vUv;void main(){vec2 o=(vUv-.5)*uAb;vec4 b=texture2D(baseTexture,vUv);if(uAb>.0001){b.r=texture2D(baseTexture,vUv+o).r;b.b=texture2D(baseTexture,vUv-o).b;}vec3 g=texture2D(bloomTexture,vUv).rgb;gl_FragColor=vec4(b.rgb+g,clamp(b.a+max(g.r,max(g.g,g.b)),0.,1.));}'
-    }), 'baseTexture');
-    composer.addPass(mix);
-    composer.addPass(new OutputPass());
-  }
   resizeGL();
   return true;
-}
-
-// passe de bloom sélectif : tout ce qui n'est pas sur la couche bloom est rendu en noir (il occulte, mais ne rayonne pas)
-function darken(o){
-  if (o.isMesh && !bloomL.test(o.layers)){ saved.set(o, o.material); o.material = darkMat; }
-  else if ((o === dust || o === halo || o === floorGlow || o === backGlow) && o.visible){ saved.set(o, true); o.visible = false; }
-}
-function restore(){
-  saved.forEach((v, o) => { if (v === true) o.visible = true; else o.material = v; });
-  saved.clear();
-}
-function renderBloom(){
-  scene.traverse(darken);
-  bloomComposer.render();
-  restore();
-  composer.render();
 }
 
 function resizeGL(){
   if (!renderer) return;
   renderer.setSize(innerWidth, innerHeight, false);
-  if (composer){
-    composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
-    bloomComposer.setPixelRatio(renderer.getPixelRatio() * .5); bloomComposer.setSize(innerWidth, innerHeight);
-  }
   camera.aspect = innerWidth / innerHeight;
   camera.position.z = camera.aspect < 1 ? 7.4 : 6.5;
   camera.updateProjectionMatrix();
@@ -246,11 +171,11 @@ const KEYS = [
   K('#hero', .5, { py: -1.0, s: 1.0, rx: .42, ry: 3.78, ld: 1 }, { py: -.95, s: .66 }),
   // Acte 1 : approche continue de l'optique (boîtier à droite), sans palier, qui enchaîne sur l'ouverture
   K('#vision', .02, { px: 1.15, py: -.28, s: 1.2, rx: .36, ry: 4.1, bm: 1, ld: 1 }, { px: 0, py: .7, s: .74 }),
-  K('#vision', .45, { lz: .5, px: 1.22, py: -.1, s: 1.85, rx: .22, ry: 4.48, bm: 1, ld: 1 }, { px: 0, py: .78, s: 1.05 }),
+  K('#vision', .45, { lz: 1, px: 1.25, py: -.05, s: 4.0, rx: .14, ry: 4.3, bm: 1, ld: 1 }, { px: 0, py: .78, s: 1.4 }),
   K('#architecture', 0, { xv: .12, px: 1.45, py: -.06, s: 1.4, rx: .34, ry: 3.9, ld: 1 }, { px: 0, py: .8, s: .86 }),
   // Acte 2 : boîtier éclaté dans la moitié droite, texte à gauche
-  K('#architecture', .5, { xv: 1, px: 1.65, py: -.04, s: 1.0, rx: .52, ry: 3.95, rz: -.05, ld: .25 }, { px: 0, py: .8, s: .68 }),
-  K('#architecture', .78, { xv: 1, px: 1.65, py: -.04, s: 1.0, rx: .5, ry: 3.82, rz: -.035, ld: .25 }, { px: 0, py: .8, s: .68 }),
+  K('#architecture', .5, { xv: 1, px: 1.6, py: -.1, s: .86, rx: .4, ry: 3.95, rz: -.05, ld: .25 }, { px: 0, py: .62, s: .66 }),
+  K('#architecture', .78, { xv: 1, px: 1.6, py: -.1, s: .86, rx: .38, ry: 3.82, rz: -.035, ld: .25 }, { px: 0, py: .62, s: .66 }),
   // Acte 3 (épinglé) : boîtier entier en haut à gauche, lentille tournée vers la droite (vers l'écran), faisceau rasant sur la grille
   K('#preuve', 0, { pin: true, ax: true, px: -1.95, py: .46, s: .6, rx: .3, ry: 5.48, ld: 1, gd: 1 }, { px: -.08, py: 1.52, s: .36 }),
   K('#preuve', 1, { pin: true, ax: true, px: -1.95, py: .46, s: .6, rx: .3, ry: 5.48, ld: 1, gd: 1 }, { px: -.08, py: 1.52, s: .36 }),
@@ -396,7 +321,7 @@ function stepAnims(dt){
   }
 }
 
-let roll = 0, lastY = 0, locked = false;
+let locked = false;
 const smooth = t => t * t * (3 - 2 * t);
 // cycle de détection (6,4 s) : flux calme, puis bref passage à l'ambre quand un oubli d'EPI est signalé
 function detection(){
@@ -441,7 +366,7 @@ function drawLink(y){
   if (isMobile() || st.gd < .05 || !M.st || activeSec !== 3){ clearLink(); return; }   // jamais d'arc sans fenêtre visible
   linkOn = true;
   const top3 = M.secTops[3], shift = y < top3 ? top3 - y : Math.min(0, top3 + M.a3Len - y);   // décalage de la section épinglée
-  _v.set(...BEAM.pos).applyMatrix4(rig.matrixWorld).project(camera);
+  camGroup.updateWorldMatrix(true, true); lensWorld(_v).project(camera);
   const x0 = (_v.x * .5 + .5) * innerWidth, y0 = (-_v.y * .5 + .5) * innerHeight - shift;
   const g = M.st;
   // hauteur de la liaison = celle de la lentille ; on cherche le point du bord gauche de la fenêtre à cette même hauteur
@@ -486,18 +411,16 @@ function renderGL(dt, y){
   tg.ex = Math.max(tg.ex, userEx * stageW);
   const k = SNAP ? 1 : 1 - Math.exp(-dt * (ready ? 5.2 : 2.4));
   PROPS.forEach(p => st[p] += (tg[p] - st[p]) * k);
-  if (DBG){ const [a, b, c, d, e, f = 0, g = 0, h = 0, i = 0] = DBG; Object.assign(st, { px: a, py: b, rx: c, ry: d, s: e, lf: f, fw: g, bm: h, al: i, v: 1, ex: 0 }); }
+  if (DBG){ const [a, b, c, d, e, f = 0, g = 0, h = 0, i = 0, j = 0, k = 0] = DBG; Object.assign(st, { px: a, py: b, rx: c, ry: d, s: e, lf: f, fw: g, bm: h, al: i, lz: j, xv: k, v: 1, ex: 0 }); }
 
   const mob = isMobile();
   const pk = 1 - Math.exp(-dt * 3.8);   // ≈ lerp 0,06 par frame à 60 FPS
   smx += ((dragging ? 0 : mx) - smx) * pk; smy += ((dragging ? 0 : my) - smy) * pk;
-  const px = st.px, py = st.py, s = st.s;
+  const exK = clamp(st.ex, 0, 1);   // vue éclatée : le modèle rétrécit pour rester dans le cadre, sous le titre et la barre
+  const px = st.px, py = st.py - exK * .02, s = st.s * (1 - .36 * exK);
   const vis = ready ? Math.min(st.v, tg.v) : 0;   // la disparition suit le scroll sans retard (avant le dossier B2B)
-  const speed = (y - lastY) / Math.max(dt, .008) / innerHeight; lastY = y;
-  const rollT = SNAP || reduced ? 0 : clamp(speed / 2.4, -1, 1) * .11;
-  roll += (rollT - roll) * (1 - Math.exp(-dt * 4.2));
   canvas.style.opacity = vis.toFixed(3);
-  if (vis < .01 || !glOK){ updatePins(0); clearLink(); return; }
+  if (vis < .01 || !glOK || !camGroup){ updatePins(0); clearLink(); return; }
 
   const bx = px, by = py + Math.sin(time * 1.1) * .004 * S0 * s;   // respiration ±0,004 m
   rig.position.set(bx, by, st.pz);
@@ -506,7 +429,7 @@ function renderGL(dt, y){
   rig.scale.setScalar(S0 * s);
 
   const ex = st.ex, lf = st.lf;
-  for (const n in parts){ const m = parts[n]; m.position.copy(m.userData.ex).multiplyScalar(ex); m.rotation.x = 0; if (st.xv > .001) m.position.y += st.xv * ((XV[n] ?? .025) + Math.sin(time * 1.05 + (n === 'body12167' ? 0 : n === 'body31097' ? 4.2 : 2.1)) * .0022); }
+  for (const n in parts){ const m = parts[n]; m.position.copy(m.userData.ex).multiplyScalar(ex); m.rotation.x = 0; if (st.xv > .001) m.position.y += st.xv * ((XV[n] ?? .025) + Math.sin(time * 1.05 + (n === 'body12167' ? 0 : (n === 'body31097' || n === 'camera') ? 4.2 : 2.1)) * .0022); }
   HL_PARTS.forEach(n => {   // pièce mise en valeur par le survol d'une annotation ou d'une pilule
     const m = parts[n]; if (!m) return;
     m.userData.hl = (m.userData.hl || 0) + (((hlPart === n && st.xv > .3) ? 1 : 0) - (m.userData.hl || 0)) * (1 - Math.exp(-dt * 9));
@@ -515,67 +438,50 @@ function renderGL(dt, y){
   const shell = parts.body12167;                      // vue éclatée de la coque seule : montée verticale (+Y) avec léger tilt
   if (shell){ shell.position.y += lf * .1; shell.rotation.x = -lf * .2; }
   if (parts.body31097) parts.body31097.position.y -= lf * .03;   // le châssis descend un peu : les annotations ne se chevauchent plus
+  camGroup.position.y -= lf * .03;
   const led = parts.body67406;
   const alarm = st.gd * detection().lock;
   const pulse = .82 + .18 * Math.sin(time * (alarm > .5 ? 14 : 2.4));
   const ledK = clamp(st.ld * .85 + alarm * .4, 0, 1) * pulse;
-  if (led) led.material.emissiveIntensity = 2.2 * ledK;   // bloom : seule la LED dépasse le seuil
+  if (led) led.material.emissiveIntensity = 2.2 * ledK;   // LED d'état orange
 
   // cadrages : un point d'intérêt (lentille, LED, radiateur) vient se placer au point visé (px, py)
   rig.updateMatrixWorld(true);
   const focus = (v, w) => { rig.position.x -= (v.x - bx) * w; rig.position.y -= (v.y - by) * w; rig.position.z -= (v.z - st.pz) * w; rig.updateMatrixWorld(true); };
-  if (st.lz > .001){ _v.set(...BEAM.pos).applyMatrix4(rig.matrixWorld); focus(_v, st.lz); }
+  camGroup.updateWorldMatrix(true, true);
+  if (st.lz > .001){ lensWorld(_v); focus(_v, st.lz); }
   if (led && st.fw > .001){ _v.copy(led.userData.c); led.localToWorld(_v); focus(_v, st.fw); }
   const hs = parts.body55189;   // Raspberry Pi 5 (+ radiateur)
   if (hs && st.fh > .001){ _v.copy(hs.userData.c); hs.localToWorld(_v); focus(_v, st.fh); }
-  // halo derrière le produit
-  halo.position.x = rig.position.x * .7; halo.position.y = rig.position.y * .7;
-  floorGlow.position.set(rig.position.x, rig.position.y - (.36 + st.xv * .42) * s, rig.position.z - .6);
-  floorGlow.scale.set(4.4 * s, 1.2 * s, 1);
-  floorGlow.material.opacity = (1 - clamp(st.lz * 1.6, 0, 1)) * (1 - clamp(st.fh * .8, 0, .8)) * (1 - st.gd);
-  dust.rotation.y = time * .02; dust.position.y = (y * .0007) % 5; dust.position.z = st.pz * .5;
-  // faisceau optique (étape 1)
-  if (st.bm > .01){
-    const pa = beamPts.geometry.attributes.position, L = BEAM.len, R = BEAM.r;
-    for (let i = 0; i < pa.count; i++){
-      const t = (beamSeed[i * 3] + time * (.12 + beamSeed[i * 3 + 1] * .12)) % 1, a = beamSeed[i * 3 + 2] * 6.283, r = R * t * Math.sqrt(beamSeed[i * 3 + 1]);
-      pa.setXYZ(i, Math.cos(a) * r, -t * L, Math.sin(a) * r);
-    }
-    pa.needsUpdate = true; beamPts.material.opacity = .3 * st.bm;
-  }
-  beam.visible = st.bm > .01; beam.material.uniforms.u.value = st.bm * (.75 + Math.sin(time * 1.6) * .15);
-  // onde circulaire qui part de la LED
-  if (led) { _v.copy(led.userData.c); led.localToWorld(_v); {
+  // champ de vision de la caméra (étape « caméra ») : lignes fines, aucune lueur
+  const fovA = st.bm * clamp((st.lz - .7) / .3, 0, 1);
+  fov.visible = fovA > .01; fov.material.opacity = fovA;
+  // reflet orange de la LED, court : il éclaire seulement la coque devant l'objectif
+  {
     const ls = clamp(s / .9, .5, 1.6);
-    _lw.set(...BEAM.pos).applyMatrix4(rig.matrixWorld);
-    _ld.set(...BEAM.dir).normalize().transformDirection(rig.matrixWorld);
-    ledLight.position.copy(_lw).addScaledVector(_ld, .3 * ls);   // devant la lentille avant
-    ledLight.distance = .95 * ls;                                  // portée courte : n'atteint pas le creux supérieur de la coque
-  } }
-  ledLight.intensity = ledK * (.5 + alarm * 1.8) * (isMobile() ? .5 : 1);
+    lensWorld(_lw); lensDir(_ld);
+    ledLight.position.copy(_lw).addScaledVector(_ld, .3 * ls);
+    ledLight.distance = .95 * ls;
+  }
+  ledLight.intensity = ledK * alarm * 1.8 * (isMobile() ? .5 : 1);
   softLight.intensity = 7 * st.gd;
-  if (st.gd > .02){ _lw.set(...BEAM.pos).applyMatrix4(rig.matrixWorld); const k = clamp(s / .7, .45, 1.2); softLight.position.set(_lw.x - 1.1 * k, _lw.y + 1.2 * k, _lw.z + 1.6); }
-  backGlow.visible = st.xv > .02; backGlow.material.opacity = clamp(st.xv, 0, 1);
-  backGlow.position.set(rig.position.x, rig.position.y, rig.position.z - 1.4); backGlow.scale.set(5.6 * s, 3.9 * s, 1);
+  if (st.gd > .02){ lensWorld(_lw); const k = clamp(s / .7, .45, 1.2); softLight.position.set(_lw.x - 1.1 * k, _lw.y + 1.2 * k, _lw.z + 1.6); }
   camera.lookAt(0, 0, 0);
-  camera.rotateZ(roll);
-  if (mixPass) mixPass.uniforms.uAb.value = Math.max(0, Math.abs(roll) / .11 - .55) * .016;
   scene.updateMatrixWorld(true);
-  if (composer && useBloom) renderBloom(); else renderer.render(scene, camera);
+  renderer.render(scene, camera);
   updatePins(vis);
   drawLink(y);
 }
 
 /* ============================ UI : état du scroll ============================ */
-const nav = $('#nav'), prog = $('#progress');
+const nav = $('#nav');
 const SEC_IDS = ['hero', 'vision', 'architecture', 'preuve', 'boitier', 'dossier'];
 const sections = SEC_IDS.map(id => $('#' + id));
 const acts = $$('.act');
 const navLinks = $$('.links a');
 let activeSec = -1, shPrev = 0;
-const rail = $('#rail'), railLinks = $$('a', rail);
 const stageEl = $('#boitier'), exBtn = $('#exBtn');
-const depthEls = $$('#depth span'), station = $('#station'), a3Fade = $('#a3Fade');
+const station = $('#station'), a3Fade = $('#a3Fade');
 let pullQ = 0, pullPrev = -1, fadePrev = -1, inA4 = false;
 
 // Mesures de layout mises en cache : recalculées au resize / changement de langue, jamais par frame.
@@ -593,36 +499,25 @@ function measure(){
   if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
   pullPrev = -1;
 }
-let proof = null, cursorTick = null;   // piloté par la boucle rAF unique (voir loop())
+let proof = null;
 
 function updateUI(y){
   const vh = innerHeight, doc = M.doc;
   nav.classList.toggle('sc', y > 30);
-  prog.style.transform = `scaleX(${doc > 0 ? clamp(y / doc, 0, 1) : 0})`;
+  nav.classList.toggle('light', y > M.secTops[5] - 30);   // le dossier est clair : la barre passe en clair
   let a = 0; M.secTops.forEach((t, i) => { if (t - y <= vh * .5) a = i; });
   if (a !== activeSec){
     activeSec = a;
     const nid = a === 0 ? null : '#' + SEC_IDS[a];
     navLinks.forEach(l => l.classList.toggle('on', l.getAttribute('href') === nid));
     acts.forEach((el, i) => el.classList.toggle('on', i === a));
-    railLinks.forEach((l, i) => l.classList.toggle('on', i === a));
-    rail.classList.toggle('off', a >= 5);
   }
   stageW = clamp(1 - Math.abs((M.stageC - y) - vh / 2) / (vh * .55), 0, 1);
   const on4 = y > M.secTops[4] - vh * .4 && y < M.secTops[4] + vh * .16;
   if (on4 !== inA4 || !stageEl.dataset.ready){
     inA4 = on4; stageEl.dataset.ready = '1'; stageEl.classList.toggle('out', !on4);
-    if (!on4){   // le défilement seul ne déclenche pas pointermove : on réinitialise le curseur ici
-      const c = $('#cur'); if (c.classList.contains('deg')){ c.classList.remove('on', 'deg'); $('#curT').textContent = ''; }
-      dragging = false;
-    }
+    if (!on4) dragging = false;
   }
-  // mots géants derrière le boîtier : parallaxe horizontale
-  depthEls.forEach(el => {
-    const i = +el.dataset.a, on = i === a && a !== 3;
-    el.classList.toggle('on', on);
-    if (on){ const f = clamp((y - M.secTops[i]) / (i === 3 ? M.a3Len : vh), -.6, 1.2); el.style.setProperty('--dx', ((.3 - f) * innerWidth * .22).toFixed(1) + 'px'); }
-  });
   // acte 3 : l'écran démarre en gros plan, puis la caméra recule et révèle le poste de travail
   const top3 = M.secTops[3], q = smooth(clamp((y - top3) / (M.a3Len * .62), 0, 1));
   pullQ = q;
@@ -634,81 +529,21 @@ function updateUI(y){
   // le titre et l'écran s'effacent dès que la section quitte l'écran : le boîtier ne traverse jamais le texte
   const fade = 1 - clamp((y - top3 - M.a3Len) / (vh * .26), 0, 1);
   if (Math.abs(fade - fadePrev) > .01){ fadePrev = fade; a3Fade.style.opacity = fade.toFixed(2); a3Fade.style.visibility = fade < .02 ? 'hidden' : ''; }
-  const sh = 160 - ((y * .1) % 220);   // balayage lumineux des dégradés argentés, piloté par le scroll
-  if (Math.abs(sh - shPrev) > .8){ shPrev = sh; document.documentElement.style.setProperty('--sh', sh.toFixed(1) + '%'); }
 }
 
-/* ============================ révélations / compteurs ============================ */
-const countText = (el, v) => (el.dataset.pre || '') + ('sep' in el.dataset ? fmtNum(v) : Math.round(v)) + (el.dataset.suf || '');
-function countUp(el){
-  if (el._done) return; el._done = true;
-  const end = +el.dataset.count;
-  if (reduced || SNAP){ el.textContent = countText(el, end); return; }
-  const t0 = performance.now(), D = 1500;
-  (function f(now){
-    const t = clamp((now - t0) / D, 0, 1), e = 1 - Math.pow(1 - t, 4);
-    el.textContent = countText(el, end * e);
-    if (t < 1) requestAnimationFrame(f);
-  })(t0);
-}
-// simulateur ROI : 3 800 € / boîtier, un accident grave évité = 200 000 €
+/* ============================ simulateur de retour sur investissement ============================ */
+// première année : 3 800 € par boîtier (pack de 10 = 20 000 € d'installation + 12 × 1 500 € = 38 000 €) ; un accident grave évité = 200 000 € (hypothèse prudente)
 {
-  const n = $('#roiN'), nv = $('#roiNv'), inv = $('#roiInv'), inv2 = $('#roiInv2'), acc = $('#roiAcc'), net = $('#roiNet'), pay = $('#roiPay'), bar = $('#roiBar');
-  const UNIT = 3800, ACC = 200000, eur = v => fmtNum(v) + ' €';
+  const n = $('#roiN'), nv = $('#roiNv'), inv = $('#roiInv'), acc = $('#roiAcc'), net = $('#roiNet'), pay = $('#roiPay');
+  const UNIT = 3800, ACC = 200000, eur = v => fmtNum(v) + '\u00a0€';
   const sim = () => {
     const c = +n.value, I = c * UNIT, N = ACC - I, mo = I / (ACC / 12);
     n.style.setProperty('--p', ((c - 2) / 48 * 100).toFixed(1) + '%');
-    nv.textContent = c; inv.textContent = inv2.textContent = eur(I); acc.textContent = eur(ACC);
+    nv.textContent = c; inv.textContent = eur(I); acc.textContent = eur(ACC);
     net.textContent = (N < 0 ? '−' : '') + eur(Math.abs(N));
     pay.textContent = mo.toFixed(1).replace('.', getLang() === 'en' ? '.' : ',');
-    bar.style.setProperty('--w', Math.min(100, I / ACC * 100).toFixed(1) + '%');
   };
   n.addEventListener('input', sim); onLang(sim); sim();
-}
-// changement de langue : les nombres déjà affichés prennent le bon séparateur (128 939 ↔ 128,939)
-onLang(() => $$('[data-count]').forEach(el => { el.textContent = countText(el, +el.dataset.count); }));
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  e.target.classList.add('in'); io.unobserve(e.target);
-  $$('[data-count]', e.target).forEach(countUp);
-}), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
-$$('.rv').forEach(el => {
-  const sibs = [...el.parentElement.children].filter(n => n.classList.contains('rv'));
-  el.style.setProperty('--d', (Math.min(sibs.indexOf(el), 4) * .07).toFixed(2) + 's');
-  io.observe(el);
-});
-// titres : révélation par masque vertical. On observe le PARENT (un élément masqué par son propre
-// clip-path n'est jamais considéré comme intersectant par l'IntersectionObserver).
-const ioT = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  $$('.rvt', e.target).forEach(h => h.classList.add('in')); ioT.unobserve(e.target);
-}), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
-new Set($$('.rvt').map(h => h.parentElement)).forEach(p => ioT.observe(p));
-
-// spotlight + bordure lumineuse : variables CSS mises à jour uniquement pendant le survol
-if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduced){
-  $$('.bc, .fcard').forEach(el => {
-    el.classList.add('spot');
-    el.addEventListener('pointermove', e => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
-      el.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
-      if (el.classList.contains('bc') && !el.classList.contains('b-ct') && el.classList.contains('in')){   // tilt 3D ±2,4°
-        const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
-        el.classList.add('tilting');
-        el.style.transform = `perspective(1100px) rotateX(${(-ny * 4.8).toFixed(2)}deg) rotateY(${(nx * 4.8).toFixed(2)}deg)`;
-      }
-    }, { passive: true });
-    el.addEventListener('pointerleave', () => { el.classList.remove('tilting'); el.style.transform = ''; });
-  });
-  // attraction magnétique des pilules principales
-  $$('.btn, .pill-w, .cine').forEach(el => {
-    el.addEventListener('pointermove', e => {
-      const r = el.getBoundingClientRect();
-      el.style.translate = `${((e.clientX - r.left - r.width / 2) * .16).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * .24).toFixed(1)}px`;
-    }, { passive: true });
-    el.addEventListener('pointerleave', () => { el.style.translate = ''; });
-  });
 }
 
 $('#burger').addEventListener('click', () => {
@@ -723,20 +558,11 @@ form.addEventListener('submit', e => {
   const f = new FormData(form), nom = (f.get('nom') || '').trim(), email = (f.get('email') || '').trim();
   const okN = nom.length > 1, okE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   form.nom.classList.toggle('err', !okN); form.email.classList.toggle('err', !okE);
-  if (!okN || !okE){ formMsg.textContent = msg('err'); formMsg.style.color = 'var(--bad)'; return; }
+  if (!okN || !okE){ formMsg.textContent = msg('err'); formMsg.style.color = '#d70015'; return; }
   const body = `Nom : ${nom}\nEmail : ${email}\nEntreprise : ${f.get('entreprise') || '-'}\n\n${f.get('message') || ''}`;
   location.href = `mailto:${TEAM_EMAIL}?subject=${encodeURIComponent('Demande de démo AEGIS — ' + nom)}&body=${encodeURIComponent(body)}`;
-  formMsg.textContent = msg('ok'); formMsg.style.color = 'var(--ok)';
+  formMsg.textContent = msg('ok'); formMsg.style.color = 'var(--ink2)';
 });
-
-// titre du hero : entrée mot par mot, masquage vertical
-const h1 = $('#h1');
-function splitHero(){
-  const txt = h1.textContent.trim();
-  h1.setAttribute('aria-label', txt);
-  h1.innerHTML = txt.split(/\s+/).map((w, i) => `<span class="w" aria-hidden="true" style="--i:${i}"><span>${w}</span></span>`).join(' ');
-}
-splitHero(); onLang(splitHero);
 
 /* ============================ boîtier interactif ============================ */
 {
@@ -806,40 +632,12 @@ let cineTick = null;
   };
 }
 
-/* ============================ curseur ============================ */
-if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduced){
-  const cur = $('#cur'), lab = $('#curT');
-  const EN = { 'Écrire': 'Write', 'Voir': 'View', 'Glisser': 'Drag', 'Envoyer': 'Send', 'Haut': 'Top' };
-  let cx = 0, cy = 0, tx = 0, ty = 0, first = true;
-  addEventListener('pointermove', e => {
-    tx = e.clientX; ty = e.clientY;
-    if (first){ cx = tx; cy = ty; first = false; document.documentElement.classList.add('has-cur'); document.body.classList.add('has-cur'); }
-    const t = e.target, q = s => t.closest && t.closest(s);
-    const inp = q('input,textarea'), dc = q('[data-cursor]'), link = q('a,button,summary,label');
-    cur.classList.toggle('bar', !!inp);
-    let label = !inp && dc ? dc.dataset.cursor : '';
-    if (label === '↔ 360°' && !inA4) label = '';
-    lab.textContent = label ? (getLang() === 'en' && EN[label] ? EN[label] : label) : '';
-    cur.classList.toggle('on', !!label);
-    cur.classList.toggle('deg', label === '↔ 360°');
-    cur.classList.toggle('hov', !inp && !label && !!link);
-  }, { passive: true });
-  addEventListener('pointerdown', () => cur.classList.add('press'));
-  addEventListener('pointerup', () => cur.classList.remove('press'));
-  document.documentElement.addEventListener('mouseleave', () => document.body.classList.remove('has-cur'));
-  document.documentElement.addEventListener('mouseenter', () => { if (!first) document.body.classList.add('has-cur'); });
-  cursorTick = () => { cx += (tx - cx) * .32; cy += (ty - cy) * .32; cur.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`; };
-}
-
 /* ============================ démarrage ============================ */
 glOK = initGL();
 computeAnchors();
 const remeasure = () => { computeAnchors(); measure(); };
 addEventListener('resize', () => { resizeGL(); remeasure(); });
 new ResizeObserver(remeasure).observe(document.body);
-
-const ldBar = $('#ldBar'), ldPct = $('#ldPct');
-function setPct(p){ ldBar.style.width = p + '%'; ldPct.textContent = Math.round(p); }
 
 function start(){
   document.body.classList.add('ready');
@@ -862,15 +660,13 @@ function loop(now){
     if (PERF){ const t0 = performance.now(); renderGL(dt, y); PERF.t += performance.now() - t0; PERF.n++; window.__perf = PERF; window.__aegis = { renderer, camera, rig, parts, st }; }
     else renderGL(dt, y);
   }
-  cursorTick && cursorTick();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
-new GLTFLoader().loadAsync(GLB_URL, e => { if (e.lengthComputable) setPct(e.loaded / e.total * 90); })
+new GLTFLoader().loadAsync(GLB_URL)
   .then(g => {
     if (glOK) buildScene(g);
-    setPct(100);
     Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(start, 300));
   })
   .catch(err => { console.error(err); glOK = false; start(); });
