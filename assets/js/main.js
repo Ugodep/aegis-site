@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from '../vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from '../vendor/three/addons/environments/RoomEnvironment.js';
-import { buildCamera } from './camera.js?v=54';
-import { initProof } from './proof.js?v=54';
-import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=54';
+import { buildCamera } from './camera.js?v=56';
+import { initProof } from './proof.js?v=56';
+import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=56';
 
 /* ------------------------------------------------------------------ */
 const HIDE_PARTS = ['body69062', 'body935', 'body27961'];   // pièces du CAD masquées (splitter PoE hors position, optique, plaque)
@@ -494,6 +494,12 @@ function measure(){
   M.doc = document.documentElement.scrollHeight - innerHeight;
   M.a3Len = Math.max(1, sections[3].offsetHeight - innerHeight);
   const win = $('.glass-win', station), pk = $('#packet');
+  { const pin = $('.a3-pin'), keep = station.style.transform; station.style.transform = 'none';
+    const r = station.getBoundingClientRect(), pr = pin.getBoundingClientRect(), gw = $('.glass-win', station).getBoundingClientRect();
+    // origine de la transformation = milieu du bord droit du poste ; (gx, gy) = centre de la fenêtre d'application seule (sans la légende)
+    M.stc = { ox: r.right - pr.left, oy: r.top + r.height / 2 - pr.top, gx: gw.left + gw.width / 2 - pr.left, gy: gw.top + gw.height / 2 - pr.top,
+              cover: Math.min((pr.width - 24) / gw.width, (pr.height - 52 - 20) / gw.height), pw: pr.width, ph: pr.height };
+    station.style.transform = keep; }
   M.st = { l: station.offsetLeft, t: station.offsetTop, w: station.offsetWidth, h: station.offsetHeight,
     wl: win.offsetLeft, wt: win.offsetTop, wh: win.offsetHeight, pw: pk.offsetWidth || 250, ph: pk.offsetHeight || 34, titleTop: $('#preuve .act-t').offsetTop };
   const cv = $('#a3Link'), dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
@@ -501,6 +507,8 @@ function measure(){
   pullPrev = -1;
 }
 let proof = null;
+let divePrev = -1, tourIdx = 0;
+const TOUR = ['over', 'report', 'plan', 'alerts'];
 
 function updateUI(y){
   const vh = innerHeight, doc = M.doc;
@@ -519,13 +527,28 @@ function updateUI(y){
     inA4 = on4; stageEl.dataset.ready = '1'; stageEl.classList.toggle('out', !on4);
     if (!on4) dragging = false;
   }
-  // acte 3 : l'écran démarre en gros plan, puis la caméra recule et révèle le poste de travail
-  const top3 = M.secTops[3], q = smooth(clamp((y - top3) / (M.a3Len * .62), 0, 1));
+  // acte 3 : l'écran démarre en gros plan, la caméra recule, puis on entre dans l'écran : le tableau de bord remplit la fenêtre et se parcourt onglet par onglet
+  const top3 = M.secTops[3], L = M.a3Len, mob = isMobile();
+  const q = smooth(clamp((y - top3) / (L * .2), 0, 1));
+  const d = (mob || reduced) ? 0 : smooth(clamp((y - top3 - L * .28) / (L * .3), 0, 1));
   pullQ = q;
-  if (Math.abs(q - pullPrev) > .001){
-    pullPrev = q;
-    const mob = isMobile(), sc = mob ? 1.06 - .06 * q : 1.15 - .15 * q;
-    station.style.transform = reduced ? 'none' : `scale(${sc.toFixed(4)})`;
+  if (Math.abs(q - pullPrev) > .001 || Math.abs(d - divePrev) > .001){
+    pullPrev = q; divePrev = d;
+    const sc0 = mob ? 1.06 - .06 * q : 1.15 - .15 * q;
+    if (reduced) station.style.transform = 'none';
+    else if (d > 0 && M.stc){
+      const g = M.stc, s = 1 + d * (g.cover - 1);
+      const tx = g.gx + d * (g.pw / 2 - g.gx), ty = g.gy + d * ((g.ph + 52) / 2 - g.gy);   // le centre de la fenêtre glisse vers le centre de l'écran
+      station.style.transform = `translate(${(tx - g.ox - s * (g.gx - g.ox)).toFixed(1)}px,${(ty - g.oy - s * (g.gy - g.oy)).toFixed(1)}px) scale(${s.toFixed(4)})`;
+    } else station.style.transform = `scale(${sc0.toFixed(4)})`;
+    const r = (14 - 6 * d).toFixed(1) + 'px';
+    station.style.setProperty('--wr', r); station.style.setProperty('--ws', (1 - .6 * d).toFixed(2));
+    sections[3].classList.toggle('dive', d > .02);
+  }
+  // visite guidée du tableau de bord pendant que l'écran est plein cadre
+  if (!mob && !reduced){
+    const idx = clamp(Math.floor((y - top3 - L * .6) / (L * .09)) + 1, 0, 3);
+    if (idx !== tourIdx){ tourIdx = idx; const b = document.querySelector(`.dx-tabs button[data-tab="${TOUR[idx]}"]`); if (b && !b.classList.contains('on')) b.click(); }
   }
   // le titre et l'écran s'effacent dès que la section quitte l'écran : le boîtier ne traverse jamais le texte
   const fade = 1 - clamp((y - top3 - M.a3Len) / (vh * .26), 0, 1);

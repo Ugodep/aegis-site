@@ -79,7 +79,7 @@ body.menu .burger i:nth-child(1){top:17px;transform:rotate(45deg)}body.menu .bur
 /* architecture : texte à gauche, boîtier éclaté à droite */
 .a2 .act-t{top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;max-width:min(500px,36vw)}
 /* poste de prévention */
-.act.a3{height:240vh;min-height:1300px}
+.act.a3{height:420vh;min-height:2200px}
 .a3-pin{position:sticky;top:0;height:100vh;height:100svh;min-height:600px;overflow:hidden}
 .a3-fade{position:absolute;inset:0}
 .a3 .act-t{max-width:min(31vw,470px)}
@@ -379,3 +379,10 @@ body.menu .burger i:nth-child(1){top:17px;transform:rotate(45deg)}body.menu .bur
   .hl-t{padding:0 22px}
   .hl-photo{padding:0 18px 18px}
 }
+
+/* plongée dans l'écran : le poste grossit jusqu'à remplir la fenêtre */
+.station{will-change:auto}
+.glass-win{border-radius:var(--wr,14px);box-shadow:0 0 0 calc(1px * var(--ws,1)) rgba(255,255,255,.12),0 40px 80px -30px rgba(0,0,0,calc(.9 * var(--ws,1)))}
+.screen{border-radius:var(--wr,14px)}
+.a3.dive .packet,.a3.dive #a3Link,.a3.dive .act-t,.a3.dive .st-tag{opacity:0!important;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+@media (max-width:900px),(prefers-reduced-motion:reduce){.act.a3{height:240vh;min-height:1300px}}
