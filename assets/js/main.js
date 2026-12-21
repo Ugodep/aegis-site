@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from '../vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from '../vendor/three/addons/environments/RoomEnvironment.js';
-import { buildCamera } from './camera.js?v=52';
-import { initProof } from './proof.js?v=52';
-import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=52';
+import { buildCamera } from './camera.js?v=53';
+import { initProof } from './proof.js?v=53';
+import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=53';
 
 /* ------------------------------------------------------------------ */
 const HIDE_PARTS = ['body69062', 'body935', 'body27961'];   // pièces du CAD masquées (splitter PoE hors position, optique, plaque)
@@ -84,7 +84,7 @@ function buildFov(){
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1d1d1f, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+  const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xf5f5f7, transparent: true, opacity: 0, depthWrite: false, fog: false }));
   m.frustumCulled = false; m.visible = false;
   return m;
 }
@@ -126,12 +126,12 @@ function initGL(){
   } catch (e) { return false; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.04;
+  renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
 
   scene = new THREE.Scene();
-  scene.fog = null;
+  scene.fog = new THREE.FogExp2(0x000000, .042);
   camera = new THREE.PerspectiveCamera(32, 1, .1, 60);
   camera.position.set(0, 0, 6.5);
 
@@ -141,7 +141,7 @@ function initGL(){
   const rim = new THREE.DirectionalLight(0xdfe7f6, 2.2); rim.position.set(4.5, 1.6, -4); scene.add(rim);
   const rim2 = new THREE.DirectionalLight(0xdfe7f6, 1.4); rim2.position.set(-4.5, 1.2, -4); scene.add(rim2);
   const fill = new THREE.DirectionalLight(0xffffff, .3); fill.position.set(3, -1.5, 3); scene.add(fill);
-  scene.add(new THREE.AmbientLight(0xffffff, .5));
+  scene.add(new THREE.AmbientLight(0x2a2e36, .45));
   // reflet orange de la LED sur la coque, très court
   ledLight = new THREE.PointLight(0xff5a00, 0, 5, 2); scene.add(ledLight);
   softLight = new THREE.PointLight(0xdfe8ff, 0, 7, 2); scene.add(softLight);
