@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from '../vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from '../vendor/three/addons/environments/RoomEnvironment.js';
-import { buildCamera } from './camera.js?v=56';
-import { initProof } from './proof.js?v=56';
-import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=56';
+import { buildCamera } from './camera.js?v=58';
+import { initProof } from './proof.js?v=58';
+import { initI18n, getLang, msg, onLang, fmtNum } from './i18n.js?v=58';
 
 /* ------------------------------------------------------------------ */
 const HIDE_PARTS = ['body69062', 'body935', 'body27961'];   // pièces du CAD masquées (splitter PoE hors position, optique, plaque)
@@ -493,6 +493,7 @@ function measure(){
   const sr = stageEl.getBoundingClientRect(); M.stageC = sr.top + sy + sr.height / 2;
   M.doc = document.documentElement.scrollHeight - innerHeight;
   M.a3Len = Math.max(1, sections[3].offsetHeight - innerHeight);
+  station.style.setProperty('--open', '1'); $('#macLid').classList.add('open'); openPrev = -1;   // mesures faites portable ouvert
   const win = $('.glass-win', station), pk = $('#packet');
   { const pin = $('.a3-pin'), keep = station.style.transform; station.style.transform = 'none';
     const r = station.getBoundingClientRect(), pr = pin.getBoundingClientRect(), gw = $('.glass-win', station).getBoundingClientRect();
@@ -507,7 +508,7 @@ function measure(){
   pullPrev = -1;
 }
 let proof = null;
-let divePrev = -1, tourIdx = 0;
+let divePrev = -1, tourIdx = 0, openPrev = -1;
 const TOUR = ['over', 'report', 'plan', 'alerts'];
 
 function updateUI(y){
@@ -532,6 +533,8 @@ function updateUI(y){
   const q = smooth(clamp((y - top3) / (L * .2), 0, 1));
   const d = (mob || reduced) ? 0 : smooth(clamp((y - top3 - L * .28) / (L * .3), 0, 1));
   pullQ = q;
+  const o = reduced ? 1 : smooth(clamp((y - top3 + vh * .45) / (L * .2 + vh * .45), 0, 1));
+  if (Math.abs(o - openPrev) > .002){ openPrev = o; station.style.setProperty('--open', o.toFixed(3)); $('#macLid').classList.toggle('open', o > .998); }
   if (Math.abs(q - pullPrev) > .001 || Math.abs(d - divePrev) > .001){
     pullPrev = q; divePrev = d;
     const sc0 = mob ? 1.06 - .06 * q : 1.15 - .15 * q;
@@ -625,6 +628,14 @@ form.addEventListener('submit', e => {
 (function initHighlights(){
   const tr = $('#hlTrack'), dots = [...document.querySelectorAll('#hlDots .hl-d')], ps = [...tr.children];
   if (!tr) return;
+  const pp = $('#hlPP'), dotsEl = $('#hlDots'); let userPause = false, inView = false;
+  const sync = () => dotsEl.classList.toggle('paused', userPause || !inView);
+  pp.addEventListener('click', () => { userPause = !userPause; pp.setAttribute('aria-pressed', userPause); sync(); });
+  if (reduced){ userPause = true; pp.setAttribute('aria-pressed', 'true'); }
+  new IntersectionObserver(es => { inView = es[0].isIntersecting; sync(); }, { threshold: .45 }).observe(tr);
+  dotsEl.addEventListener('animationend', () => { const cur = dots.findIndex(d => d.classList.contains('on')); go((cur + 1) % ps.length); });
+  ['pointerdown', 'focusin'].forEach(ev => tr.addEventListener(ev, () => { userPause = true; pp.setAttribute('aria-pressed', 'true'); sync(); }));
+  sync();
   const go = i => tr.scrollTo({ left: ps[i].offsetLeft - parseFloat(getComputedStyle(tr).paddingLeft), behavior: reduced ? 'auto' : 'smooth' });
   dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
   tr.addEventListener('scroll', () => {

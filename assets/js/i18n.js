@@ -60,7 +60,7 @@ const EN = {
   'f.name':'Name *','f.mail':'Email address *','f.co':'Company','f.msg':'Message','f.send':'Send the request',
   'f.fine':'When you send this form, your email client opens with the details pre-filled.',
   'foot':'© 2026 AEGIS Pro Tech. Faculty of Engineering of Mons (UMONS). All rights reserved.',
-  'ar.skip':'Skip to content','ar.lang':'Change language','ar.menu':'Menu','ar.sec':'Sections','ar.model':'Interactive 3D model of the AEGIS box: left and right arrow keys rotate it',
+  'ar.pp':'Pause or play','ar.skip':'Skip to content','ar.lang':'Change language','ar.menu':'Menu','ar.sec':'Sections','ar.model':'Interactive 3D model of the AEGIS box: left and right arrow keys rotate it',
   'hl.h':'The highlights.','hl.cta':'Request a demo',
   'hl.1b':"An infrared camera inside the box.",'hl.1s':"Set behind the visor, it watches the area to protect. The box can also analyse the feed of the cameras already installed on your site.",
   'hl.2b':"Intelligence that stays in the box.",'hl.2s':"The YOLO model runs on a Raspberry Pi 5 cooled by an aluminium heatsink. It spots a missing helmet or vest, one item of equipment at a time.",

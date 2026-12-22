@@ -369,7 +369,7 @@ body.menu .burger i:nth-child(1){top:17px;transform:rotate(45deg)}body.menu .bur
 .hl-photo{padding:clamp(18px,3vw,34px) clamp(18px,3vw,34px) clamp(18px,3vw,34px) 0}
 .hl-photo img{border-radius:16px;object-fit:cover}
 #hlp5 .hl-photo img{object-position:100% 50%}
-.hl-dots{display:flex;justify-content:center;gap:10px;margin-top:clamp(20px,3.4vh,30px)}
+.hl-dots{display:flex;justify-content:center;align-items:center;gap:10px}
 .hl-d{width:8px;height:8px;border-radius:50%;background:#424245;transition:background .3s,width .3s var(--ease)}
 .hl-d.on{background:#f5f5f7;width:26px;border-radius:980px}
 .hl-d:focus-visible{outline-offset:4px}
@@ -386,3 +386,41 @@ body.menu .burger i:nth-child(1){top:17px;transform:rotate(45deg)}body.menu .bur
 .screen{border-radius:var(--wr,14px)}
 .a3.dive .packet,.a3.dive #a3Link,.a3.dive .act-t,.a3.dive .st-tag{opacity:0!important;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 @media (max-width:900px),(prefers-reduced-motion:reduce){.act.a3{height:240vh;min-height:1300px}}
+
+
+/* ======================================================================
+   MacBook Air : l'écran du tableau de bord est la dalle d'un portable qui s'ouvre au défilement
+   ====================================================================== */
+.station{translate:0 -54%}
+.mac-lid{display:block;padding:1.5px;border-radius:17px;background:linear-gradient(180deg,#f3f3f5 0%,#a3a5ab 45%,#d0d1d5 100%);transform-origin:50% 100%}
+.mac-lid:not(.open){transform:perspective(2400px) rotateX(calc(-90deg + var(--open,1) * 94deg))}
+.glass-win{position:relative;padding:8px 8px 9px;border-radius:calc(var(--wr,14px) + 1px);background:#040405;box-shadow:none}
+.glass-win::before{display:none}
+.glass-win::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6;background:linear-gradient(118deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 38%)}
+.screen{border-radius:calc(var(--wr,14px) - 5px)}
+.mac-notch{position:absolute;top:8px;left:50%;width:12.5%;height:14px;transform:translateX(-50%);background:#040405;border-radius:0 0 9px 9px;z-index:7}
+.mac-base{position:relative;height:clamp(12px,1.5vw,17px);margin:-1px -5% 0;border-radius:0 0 26px 26px / 0 0 22px 22px;
+  background:linear-gradient(180deg,#e2e3e6 0%,#c6c7cc 34%,#9fa1a7 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 0 #5d5f65,0 34px 60px -16px rgba(0,0,0,.95)}
+.mac-lip{position:absolute;top:0;left:50%;width:16%;height:6px;transform:translateX(-50%);border-radius:0 0 10px 10px;background:linear-gradient(180deg,#85878d,#b4b6bb)}
+.a3.dive .mac-base{opacity:0;transition:opacity .4s}
+/* barre : plus de flou coûteux au-dessus de la scène 3D */
+.nav.sc{background:rgba(0,0,0,.86);-webkit-backdrop-filter:none;backdrop-filter:none}
+.nav.light{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* arrivée des titres : fondu et léger glissement quand l'acte devient actif */
+.act .act-t{opacity:0;transform:translateY(22px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.act.on .act-t,.a0 .act-t{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.act .act-t{opacity:1;transform:none;transition:none}}
+/* lecture automatique des points forts */
+.hl-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:clamp(20px,3.4vh,30px)}
+.hl-ctl .hl-dots{margin-top:0;padding:13px 16px;border-radius:980px;background:rgba(66,66,69,.5)}
+.hl-d{position:relative;overflow:hidden}
+.hl-d.on{background:#6e6e73}
+.hl-d.on::after{content:"";position:absolute;inset:0;background:#f5f5f7;transform-origin:0 50%;animation:hlfill 6s linear forwards}
+.hl-dots.paused .hl-d.on::after{animation-play-state:paused}
+@keyframes hlfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hl-pp{display:flex;align-items:center;justify-content:center;gap:4px;width:42px;height:42px;border-radius:50%;background:rgba(66,66,69,.5)}
+.hl-pp i{width:3.5px;height:13px;border-radius:2px;background:#f5f5f7}
+.hl-pp[aria-pressed="true"] i:first-child{width:0;height:0;border-radius:0;background:none;border-style:solid;border-width:7px 0 7px 12px;border-color:transparent transparent transparent #f5f5f7;margin-left:3px}
+.hl-pp[aria-pressed="true"] i:last-child{display:none}
+@media (prefers-reduced-motion:reduce){.hl-d.on::after{animation:none;transform:none}}
